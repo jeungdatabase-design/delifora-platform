@@ -367,7 +367,7 @@
 }
 
 
-/* Final mobile layering and identical bottom navigation geometry */
+/* Soft, quiet mobile navigation shared by all workspace pages */
 @media(max-width:700px){
   .skula-bottom-nav,.workspace-mobile-nav{
     position:fixed!important;z-index:60!important;
@@ -378,28 +378,33 @@
     display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;
     align-items:stretch!important;gap:2px!important;
     padding:7px 7px calc(7px + env(safe-area-inset-bottom))!important;
-    border-top:1px solid #e7edf5!important;border-right:0!important;
-    border-radius:0!important;background:#fffffff2!important;
-    box-shadow:0 -8px 28px #10254b0c!important;
-    backdrop-filter:blur(16px)!important;
+    border-top:1px solid #f0f2f6!important;border-right:0!important;
+    border-radius:0!important;background:rgba(255,255,255,.94)!important;
+    box-shadow:0 -3px 16px rgba(23,35,61,.035)!important;
+    backdrop-filter:blur(18px)!important;-webkit-backdrop-filter:blur(18px)!important;
   }
   .skula-bottom-nav a,.skula-bottom-nav button,
   .workspace-mobile-nav a{
-    min-width:0!important;min-height:0!important;height:100%!important;
+    position:relative!important;min-width:0!important;min-height:0!important;height:100%!important;
     display:flex!important;flex-direction:column!important;
     align-items:center!important;justify-content:center!important;
-    gap:4px!important;padding:4px 1px!important;margin:0!important;
-    border:0!important;border-radius:12px!important;
-    font-size:9px!important;line-height:1.15!important;
-    white-space:nowrap!important;
+    gap:5px!important;padding:4px 1px!important;margin:0!important;
+    border:0!important;border-radius:12px!important;background:transparent!important;
+    color:#929bab!important;font-size:9px!important;font-weight:500!important;line-height:1.15!important;
+    white-space:nowrap!important;transition:color .18s ease!important;
   }
   .skula-bottom-nav a svg,.skula-bottom-nav button svg,
   .workspace-mobile-nav a svg{
     width:21px!important;height:21px!important;flex:0 0 21px!important;
-    padding:0!important;background:transparent!important;
+    padding:0!important;background:transparent!important;color:currentColor!important;
+    stroke-width:1.8!important;
   }
   .skula-bottom-nav a.active,.workspace-mobile-nav a.selected{
-    color:#1769e8!important;background:#edf4ff!important;font-weight:800!important;
+    color:#2878d8!important;background:transparent!important;font-weight:650!important;
+  }
+  .skula-bottom-nav a.active::after,.workspace-mobile-nav a.selected::after{
+    content:"";position:absolute;bottom:1px;left:50%;transform:translateX(-50%);
+    width:4px;height:4px;border-radius:50%;background:#2878d8;
   }
   .skula-home{padding-bottom:calc(94px + env(safe-area-inset-bottom))!important}
   .workspace-main{padding-bottom:calc(100px + env(safe-area-inset-bottom))!important}
