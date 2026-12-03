@@ -4,7 +4,7 @@ import { FormEvent, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   Activity, Building2, CreditCard, Layers3, LogOut, RefreshCw,
-  ShieldCheck, Sparkles, Users, CalendarClock, CheckCircle2
+  ShieldCheck, Sparkles, CalendarClock
 } from "lucide-react";
 import { neonAuthClient } from "@/lib/neon-auth/client";
 
