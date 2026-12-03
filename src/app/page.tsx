@@ -48,6 +48,7 @@ export default function Home() {
     event.preventDefault();
     setSubmitting(true);
     setNotice("");
+    let stage = "auth_sign_in_request";
     try {
       const { error: signInError } = await neonAuthClient.signIn.email({ email: email.trim(), password });
       if (signInError) {
@@ -55,6 +56,7 @@ export default function Home() {
         setSubmitting(false);
         return;
       }
+      stage = "session_api_request";
       const response = await fetch("/api/platform/session", { cache: "no-store" });
       const sessionResult = await response.json() as SessionInfo & { error?: string; requestId?: string; stage?: string };
       if (!response.ok) {
@@ -68,8 +70,11 @@ export default function Home() {
       if (info.isPlatformSuperAdmin) router.replace("/platform");
       else if (info.memberships?.length) router.replace("/dashboard");
       else setNotice("Akun belum memiliki akses. Hubungi administrator platform.");
-    } catch {
-      setNotice("Email atau kata sandi tidak sesuai, atau layanan autentikasi sedang tidak tersedia.");
+    } catch (error) {
+      console.error("[login] request failed", { stage, errorName: error instanceof Error ? error.name : "UnknownError" });
+      setNotice(stage === "auth_sign_in_request"
+        ? "Permintaan login ke layanan autentikasi gagal diproses. Periksa koneksi atau coba lagi beberapa saat."
+        : "Login diterima, tetapi layanan pemeriksaan sesi tidak dapat dihubungi. Silakan coba muat ulang.");
     } finally {
       setSubmitting(false);
     }
