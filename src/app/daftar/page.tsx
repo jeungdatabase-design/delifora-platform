@@ -94,7 +94,7 @@ export default function RegisterPage() {
       </form>
       {notice ? <p className="notice" role="alert">{notice}</p> : null}
       <p className="register-login">Sudah punya akun? <Link href="/">Masuk di sini</Link></p>
-      <p className="footnote">Pendaftar otomatis menjadi pemilik lembaga. Pengelolaan platform dilakukan oleh tim Delifora.</p>
+
     </section>
   </main>;
 }
