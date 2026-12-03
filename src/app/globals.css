@@ -318,3 +318,51 @@
   .workspace-main .students-title>.primary{padding:9px 8px;font-size:10px}
   .workspace-main .student-modal{max-height:94dvh}
 }
+
+
+/* Delifora responsive design system: consistent navigation and forms */
+.skula-bottom-nav{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media(max-width:700px){
+  .skula-home{padding-bottom:calc(94px + env(safe-area-inset-bottom))}
+  .skula-bottom-nav{
+    grid-template-columns:repeat(5,minmax(0,1fr));
+    min-height:76px;padding:8px 5px calc(8px + env(safe-area-inset-bottom));
+  }
+  .skula-bottom-nav a,.skula-bottom-nav button{
+    min-width:0;gap:4px;font-size:9px;
+  }
+  .skula-bottom-nav a span,.skula-bottom-nav button span{white-space:nowrap}
+  .skula-page{padding-bottom:18px}
+  .skula-app-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .skula-app-tile{min-height:142px}
+  .workspace-main .students-top{padding:0 14px}
+  .workspace-main .students-title{display:flex;flex-wrap:wrap}
+  .workspace-main .students-title>div{min-width:0;flex:1 1 100%}
+  .workspace-main .students-title>.primary{width:100%;justify-content:center;min-height:48px;font-size:13px}
+  .workspace-main .students-panel h2{font-size:16px}
+  .workspace-main .students-content form:not(.student-modal){
+    display:grid;grid-template-columns:minmax(0,1fr);gap:13px;
+  }
+  .workspace-main .students-content form:not(.student-modal) .student-form-grid{
+    display:grid;grid-template-columns:minmax(0,1fr);gap:13px;
+  }
+  .workspace-main .students-content form:not(.student-modal) button.primary{
+    width:100%;min-height:50px;justify-content:center;margin:2px 0 0;font-size:13px;
+  }
+  .workspace-main .students-content form:not(.student-modal) .student-form-grid>div{
+    display:block;
+  }
+  .workspace-main .students-content form:not(.student-modal) .student-form-grid>div button{
+    width:100%;min-height:50px;justify-content:center;
+  }
+  .workspace-main .students-content input,
+  .workspace-main .students-content select{
+    width:100%;max-width:100%;font-size:16px;min-height:48px;
+  }
+  .workspace-main .students-table{min-width:680px}
+  .workspace-main .school-footnote{line-height:1.6}
+}
+@media(min-width:701px){
+  .skula-bottom-nav{grid-template-columns:1fr}
+  .skula-bottom-nav a{min-height:48px}
+}
