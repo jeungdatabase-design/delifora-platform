@@ -1,7 +1,7 @@
 "use client";
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Plus, Search, Pencil, Trash2, Users, X, LoaderCircle, School, QrCode, Printer, RefreshCw } from "lucide-react";
+import { ArrowLeft, Plus, Search, Pencil, Trash2, Users, X, LoaderCircle, School, QrCode, Printer } from "lucide-react";
 import QRCode from "qrcode";
 import { neonAuthClient } from "@/lib/neon-auth/client";
 import WorkspaceFrame from "@/components/WorkspaceFrame";
