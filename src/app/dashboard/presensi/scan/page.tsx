@@ -33,6 +33,7 @@ export default function AttendanceQrScannerPage() {
   const busyRef = useRef(false);
   const lastCodeRef = useRef("");
   const frameRef = useRef<number | null>(null);
+  const noticeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [org, setOrg] = useState("");
   const [camera, setCamera] = useState(false);
   const [torch, setTorch] = useState(false);
@@ -77,6 +78,7 @@ export default function AttendanceQrScannerPage() {
     scanningRef.current = false;
     if (frameRef.current !== null) cancelAnimationFrame(frameRef.current);
     streamRef.current?.getTracks().forEach(track => track.stop());
+    if (noticeTimerRef.current) clearTimeout(noticeTimerRef.current);
   }, []);
 
   const feedback = useCallback(() => {
@@ -86,12 +88,13 @@ export default function AttendanceQrScannerPage() {
       const AudioCtx = window.AudioContext || (window as any).webkitAudioContext;
       if (!AudioCtx) return;
       const ctx = new AudioCtx();
+      void ctx.resume();
       const oscillator = ctx.createOscillator();
       const gain = ctx.createGain();
       oscillator.type = "sine";
       oscillator.frequency.value = 880;
       gain.gain.setValueAtTime(0.0001, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.12, ctx.currentTime + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.075, ctx.currentTime + 0.015);
       gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.16);
       oscillator.connect(gain);
       gain.connect(ctx.destination);
@@ -126,10 +129,14 @@ export default function AttendanceQrScannerPage() {
       setManualToken("");
       setNotice(data.message || "Absensi berhasil disimpan.");
       setNoticeKind("success");
+      if (noticeTimerRef.current) clearTimeout(noticeTimerRef.current);
+      noticeTimerRef.current = setTimeout(() => setNotice(""), 2200);
       feedback();
     } catch (e) {
       setNotice(e instanceof Error ? e.message : "QR tidak dapat diproses.");
       setNoticeKind("error");
+      if (noticeTimerRef.current) clearTimeout(noticeTimerRef.current);
+      noticeTimerRef.current = setTimeout(() => setNotice(""), 3200);
       if (typeof navigator !== "undefined" && "vibrate" in navigator) navigator.vibrate?.(180);
     } finally {
       busyRef.current = false;
@@ -263,6 +270,6 @@ export default function AttendanceQrScannerPage() {
     </div>
 
     {cameraError && <div role="alert" style={{ position: "absolute", left: 16, right: 16, bottom: "4%", zIndex: 4, borderRadius: 12, padding: 12, background: "#fff4e5", color: "#8b5410", fontSize: 12, textAlign: "center" }}>{cameraError}</div>}
-    {notice && <div role="status" style={{ position: "absolute", left: 16, right: 16, top: "23%", zIndex: 4, borderRadius: 12, padding: 13, background: noticeKind === "success" ? "#eaf8f1" : "#fff1f1", color: noticeKind === "success" ? "#14734f" : "#b33333", fontSize: 13, fontWeight: 700, textAlign: "center" }}>{busy ? "Memproses QR..." : notice}</div>}
+    {notice && <div role="status" aria-live="polite" style={{ position: "absolute", top: "max(82px, calc(env(safe-area-inset-top) + 68px))", left: "50%", transform: "translateX(-50%)", zIndex: 5, width: "max-content", maxWidth: "calc(100% - 36px)", borderRadius: 999, padding: "9px 15px", background: noticeKind === "success" ? "rgba(12,112,76,.94)" : "rgba(155,48,48,.94)", color: "#fff", fontSize: 12, fontWeight: 650, textAlign: "center", boxShadow: "0 5px 18px rgba(0,0,0,.22)", backdropFilter: "blur(8px)", pointerEvents: "none" }}>{busy ? "Memproses QR..." : notice}</div>}
   </main>;
 }
