@@ -23,7 +23,7 @@ export async function POST(request: NextRequest) {
     }
 
     const userId = data.user.id;
-    const result = await db.transaction([
+    await db.transaction([
       db`SELECT set_config('app.neon_user_id', ${userId}, true)`,
       db`SELECT public.df_admin_update_plan(
         ${planId}::uuid,${priceAmount}::bigint,${trialDays}::integer,${isActive}::boolean
