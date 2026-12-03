@@ -27,6 +27,7 @@ export default function RegisterPage() {
     event.preventDefault();
     setBusy(true);
     setNotice("");
+    let stage = "account_signup";
     try {
       const { error: signUpError } = await neonAuthClient.signUp.email({
         name: name.trim(),
@@ -39,6 +40,7 @@ export default function RegisterPage() {
         return;
       }
 
+      stage = "organization_setup";
       const response = await fetch("/api/onboarding/organization", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -47,15 +49,18 @@ export default function RegisterPage() {
           institutionType
         })
       });
-      const result = await response.json() as { error?: string; organizationId?: string };
+      const result = await response.json() as { error?: string; organizationId?: string; requestId?: string };
       if (!response.ok) {
-        setNotice(result.error || "Akun berhasil dibuat, tetapi lembaga belum selesai disiapkan. Silakan masuk dan ulangi proses pembuatan lembaga.");
+        setNotice(result.error ? `${result.error}${result.requestId ? ` (Kode: ${result.requestId.slice(0, 8)})` : ""}` : "Akun berhasil dibuat, tetapi lembaga belum selesai disiapkan. Silakan masuk dan ulangi proses pembuatan lembaga.");
         setBusy(false);
         return;
       }
       router.replace("/dashboard");
-    } catch {
-      setNotice("Pendaftaran belum berhasil. Periksa kembali data atau coba masuk jika akun sudah pernah dibuat.");
+    } catch (error) {
+      console.error("[registration] request failed", { stage, errorName: error instanceof Error ? error.name : "UnknownError" });
+      setNotice(stage === "account_signup"
+        ? "Layanan pembuatan akun belum dapat dihubungi. Periksa koneksi, lalu coba lagi. Jika akun sudah pernah dibuat, silakan masuk."
+        : "Akun mungkin sudah berhasil dibuat, tetapi lembaga belum selesai disiapkan. Silakan masuk dan lanjutkan pembuatan lembaga.");
     } finally {
       setBusy(false);
     }
