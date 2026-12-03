@@ -245,3 +245,76 @@
  .workspace-mobile-nav a{font-size:8px}
  .workspace-mobile-nav a svg{width:18px;height:18px}
 }
+
+
+/* Mobile usability: forms, dialogs and save actions */
+@media(max-width:700px){
+  .workspace-main{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+  .workspace-main .students-content{padding:18px 12px calc(30px + env(safe-area-inset-bottom))}
+  .workspace-main .student-modal-backdrop{
+    display:flex;align-items:flex-end;justify-content:center;
+    padding:0;background:#071b4a70;overscroll-behavior:contain;
+  }
+  .workspace-main .student-modal{
+    width:100%;max-width:none;max-height:92dvh;min-height:45dvh;
+    border-radius:22px 22px 0 0;padding:0 16px calc(12px + env(safe-area-inset-bottom));
+    display:flex;flex-direction:column;overflow:hidden;
+  }
+  .workspace-main .student-modal-head{
+    position:sticky;top:0;z-index:2;flex-shrink:0;
+    margin:0 -16px 14px;padding:18px 16px 13px;
+    background:#fff;border-bottom:1px solid #edf0f5;
+  }
+  .workspace-main .student-modal>form{
+    display:flex;flex:1;min-height:0;flex-direction:column;overflow:hidden;
+  }
+  .workspace-main .student-modal>form>.student-form-grid,
+  .workspace-main .student-modal>.student-form-grid{
+    flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;
+    padding:2px 2px 18px;-webkit-overflow-scrolling:touch;
+  }
+  .workspace-main .student-modal-actions{
+    position:sticky;bottom:0;z-index:3;flex-shrink:0;
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);
+    gap:9px;margin:0 -16px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));
+    background:#fff;border-top:1px solid #e9edf4;
+    box-shadow:0 -8px 20px #14294b0b;
+  }
+  .workspace-main .student-modal-actions button,
+  .workspace-main .student-modal>button.primary{
+    min-height:48px;width:100%;justify-content:center;margin:0;
+    font-size:13px;border-radius:12px;
+  }
+  .workspace-main .student-modal>button.primary{
+    position:sticky;bottom:0;z-index:3;flex-shrink:0;
+    margin:12px -16px calc(-12px - env(safe-area-inset-bottom));
+    width:calc(100% + 32px);min-height:58px;padding:10px 16px;
+    border-radius:0;background:#1677ff;
+  }
+  .workspace-main .student-form-grid{
+    grid-template-columns:minmax(0,1fr);gap:13px;
+  }
+  .workspace-main .student-form-grid label{font-size:12px;gap:7px}
+  .workspace-main .student-form-grid input,
+  .workspace-main .student-form-grid select,
+  .workspace-main input,
+  .workspace-main select{
+    min-height:48px;font-size:16px;padding:12px 13px;border-radius:11px;
+  }
+  .workspace-main .student-wide{grid-column:auto}
+  .workspace-main .students-title>.primary{min-height:42px;font-size:11px}
+  .workspace-main .students-title{margin-bottom:18px}
+  .workspace-main .students-panel{padding:15px!important}
+  .workspace-main .students-table-wrap{max-width:100%;overscroll-behavior-x:contain}
+  .workspace-main .students-search{min-height:48px}
+  .workspace-main .students-search input{font-size:16px}
+  .workspace-main .primary,.workspace-main .secondary{min-height:44px}
+  .workspace-main .student-modal-notice{flex-shrink:0}
+  .workspace-main .student-modal form>.students-notice{flex-shrink:0;max-height:88px;overflow:auto}
+  .workspace-main .students-content form .primary.compact{min-height:48px;width:100%;justify-content:center}
+  .workspace-main .students-content form .student-form-grid>div{display:flex;align-items:end}
+}
+@media(max-width:390px){
+  .workspace-main .students-title>.primary{padding:9px 8px;font-size:10px}
+  .workspace-main .student-modal{max-height:94dvh}
+}
