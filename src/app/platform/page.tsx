@@ -23,7 +23,7 @@ type Plan = {
   price_amount: number | string;
   currency: string;
   billing_interval: string;
-  masa coba_days: number;
+  trial_days: number;
   is_active: boolean;
   features: Feature[];
 };
@@ -125,7 +125,7 @@ export default function PlatformPage() {
   function choosePlan(plan: Plan) {
     setSelectedPlanId(plan.id);
     setPlanPrice(String(plan.price_amount ?? 0));
-    setPlanMasa coba(String(plan.masa coba_days ?? 14));
+    setPlanMasa coba(String(plan.trial_days ?? 14));
     setPlanActive(Boolean(plan.is_active));
   }
 
