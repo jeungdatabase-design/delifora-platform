@@ -15,15 +15,13 @@ export async function POST() {
       return NextResponse.json({ error: "Autentikasi diperlukan." }, { status: 401 });
     }
 
-    const authorization = await db.transaction([
-      db`SELECT set_config('app.neon_user_id', ${userId}, true)`,
-      db`SELECT EXISTS (
-        SELECT 1 FROM public.df_platform_admins
-        WHERE user_id = ${userId}::uuid AND role = 'super_admin'
-      ) AS allowed`
-    ]);
+    // Use the SECURITY DEFINER authorization function so table RLS cannot
+    // accidentally hide a legitimate platform-admin record.
+    const authorization = await db`SELECT private.df_is_platform_super_admin(
+      ${userId}::uuid
+    ) AS allowed`;
+    const adminRows = authorization as Array<{ allowed: boolean }>;
 
-    const adminRows = authorization[1] as Array<{ allowed: boolean }>;
     if (adminRows[0]?.allowed !== true) {
       return NextResponse.json(
         { error: "Akses administrator platform diperlukan." },
