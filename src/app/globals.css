@@ -56,3 +56,43 @@
 .register-login a{font-weight:700;text-decoration:none}
 .register-login a:hover{text-decoration:underline}
 @media(max-width:600px){.register-card{padding:25px 21px}.register-card h1{font-size:22px}}
+
+
+.school-module-link{border:1px solid var(--line);border-radius:11px;padding:15px;display:grid;gap:8px;text-decoration:none;color:var(--ink);transition:border-color .15s,box-shadow .15s;background:white}
+.school-module-link:hover{border-color:#9bc4ff;box-shadow:0 5px 18px #0b24500d}
+.school-module-link svg{color:var(--blue);width:19px}
+.school-module-link b{font-size:12px}
+.school-module-link small{font-size:10px;color:var(--muted)}
+.students-shell{min-height:100vh;background:#f5f8fc}
+.students-top{height:70px;background:white;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 max(16px,calc((100vw - 1180px)/2))}
+.students-top>.secondary{margin-right:auto}
+.students-top .school-brand{margin:auto}
+.students-content{max-width:1180px;margin:auto;padding:30px 24px}
+.students-title{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px}
+.students-title h1{font-size:26px;color:var(--navy);margin:7px 0 4px}
+.students-title p{font-size:12px;color:var(--muted);margin:0}
+.students-org{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:white;margin-bottom:14px}
+.students-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px;color:var(--muted);font-size:11px}
+.students-search{display:flex;align-items:center;gap:9px;background:white;border:1px solid var(--line);border-radius:10px;padding:0 12px;width:min(100%,420px);color:#8a98ad}
+.students-search input{border:0;outline:0;padding:12px 0;width:100%;background:transparent;font:inherit;color:var(--ink)}
+.students-panel{background:white;border:1px solid var(--line);border-radius:15px;overflow:hidden;min-height:220px}
+.students-table-wrap{overflow:auto}
+.students-table{min-width:700px}
+.students-table td small{display:block;color:#95a0b2;font-size:10px;margin-top:4px}
+.student-status{display:inline-block;border-radius:20px;padding:5px 9px;font-size:10px;background:#e8f8f1;color:#16855f}
+.student-status.inactive{background:#f1f3f6;color:#6e7a8e}.student-status.graduated{background:#eaf2ff;color:#2469c7}.student-status.transferred{background:#fff4e5;color:#9a6714}
+.student-actions{display:flex;gap:6px}.student-actions button,.student-modal-head>button{border:1px solid var(--line);background:white;border-radius:8px;padding:7px;display:grid;place-items:center;color:#65748b;cursor:pointer}.student-actions button:hover{color:var(--blue);border-color:#9bc4ff}
+.students-empty{min-height:250px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:11px;text-align:center;padding:25px;color:#8c9ab0}
+.students-empty b{color:var(--navy);font-size:14px}.students-empty span{font-size:11px;max-width:340px;line-height:1.6}
+.students-notice{background:#fff7e8;color:#895d16;border:1px solid #f3e1bc;border-radius:10px;padding:11px 13px;font-size:11px;margin:12px 0}
+.student-modal-backdrop{position:fixed;inset:0;background:#071b4a66;z-index:50;display:grid;place-items:center;padding:16px;overflow:auto}
+.student-modal{background:white;border-radius:17px;width:min(100%,650px);max-height:calc(100vh - 32px);overflow:auto;padding:23px;box-shadow:0 25px 80px #071b4a30}
+.student-modal-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:18px}
+.student-modal-head h2{font-size:18px;color:var(--navy);margin:6px 0 0}
+.student-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.student-form-grid label{display:grid;gap:6px;font-size:11px;font-weight:700;color:#52617a}
+.student-form-grid input,.student-form-grid select{width:100%;min-width:0;padding:11px;border:1px solid #dce4f0;border-radius:9px;background:white;color:var(--ink);font:inherit;font-size:12px}
+.student-wide{grid-column:1/-1}
+.student-modal-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:20px}
+.spin{animation:studentspin 1s linear infinite}@keyframes studentspin{to{transform:rotate(360deg)}}
+@media(max-width:600px){.students-content{padding:22px 13px}.students-title h1{font-size:22px}.students-top{padding:0 12px}.students-top>.secondary{font-size:0;padding:9px}.students-top .school-brand{margin-left:8px;margin-right:auto}.students-title{align-items:flex-start}.students-title>.primary{white-space:nowrap}.student-form-grid{grid-template-columns:1fr}.student-wide{grid-column:auto}.student-modal{padding:17px}.students-toolbar{align-items:flex-start;flex-direction:column}.students-search{width:100%}}
