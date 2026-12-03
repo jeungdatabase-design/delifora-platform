@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { BookOpen, GraduationCap, Users, CalendarDays, Home, LogOut, School, ChevronRight, Clock3 } from "lucide-react";
+import { BookOpen, GraduationCap, Users, CalendarDays, LogOut, School, ChevronRight, Clock3 } from "lucide-react";
+import WorkspaceFrame from "@/components/WorkspaceFrame";
 import { neonAuthClient } from "@/lib/neon-auth/client";
 
 type Subscription = { planCode: string; planName: string; status: string; trialEndsAt: string | null; endsAt: string | null; daysRemaining: number | null };
@@ -45,7 +46,7 @@ export default function DashboardPage() {
   const userName = session?.user?.name || session?.user?.email?.split("@")[0] || "Sahabat Delifora";
   const firstName = userName.split(/[ ._-]/)[0];
 
-  return <main className="skula-home">
+  return <WorkspaceFrame active="home"><main className="skula-home">
     <header className="skula-header">
       <Link href="/dashboard" className="skula-brand" aria-label="Delifora Beranda"><span className="skula-mark"><School size={23}/></span><span><b>delifora</b><small>RUANG LEMBAGA</small></span></Link>
       <div className="skula-header-actions"><button className="skula-icon-button" aria-label="Keluar" onClick={signOut}><LogOut size={19}/></button><span className="skula-avatar">{firstName.slice(0,1).toUpperCase()}</span></div>
@@ -60,6 +61,5 @@ export default function DashboardPage() {
         <section className="skula-plan-card"><div className="skula-plan-icon"><Clock3 size={21}/></div><div className="skula-plan-copy"><small>PAKET LEMBAGA</small><b>{subscription?.planName || "Paket belum tersedia"}</b><span>{subscription?.status === "trial" ? "Masa coba sampai "+formatDate(subscription.trialEndsAt) : subscription?.status === "active" ? "Aktif sampai "+formatDate(subscription.endsAt) : "Lihat informasi paket lembaga"}</span></div>{subscription?.status === "trial" && <span className="skula-days">{subscription.daysRemaining ?? 0} hari lagi</span>}</section>
       </> : <section className="skula-empty"><div className="skula-empty-icon"><School size={30}/></div><h2>Lembaga belum tersedia</h2><p>Akun ini belum terhubung dengan lembaga. Silakan hubungi pengelola untuk mendapatkan akses.</p></section>}
     </div>
-    <nav className="skula-bottom-nav" aria-label="Navigasi utama"><Link className="active" href="/dashboard"><Home size={21}/><span>Beranda</span></Link><Link href="/dashboard/akademik"><BookOpen size={21}/><span>Akademik</span></Link><Link href="/dashboard/peserta-didik"><GraduationCap size={21}/><span>Siswa</span></Link><Link href="/dashboard/guru"><Users size={21}/><span>Guru</span></Link><Link href="/dashboard/presensi"><CalendarDays size={21}/><span>Presensi</span></Link></nav>
-  </main>;
+  </main></WorkspaceFrame>;
 }
