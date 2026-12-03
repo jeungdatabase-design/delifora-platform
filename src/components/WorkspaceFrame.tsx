@@ -2,14 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, Database, CalendarDays, Grid3X3, School } from "lucide-react";
+import { Home, Database, CalendarDays, School } from "lucide-react";
 import type { ReactNode } from "react";
 
 const items = [
   { key: "home", label: "Beranda", short: "Beranda", href: "/dashboard", icon: Home },
   { key: "data", label: "Data Induk", short: "Data Induk", href: "/dashboard/data-induk", icon: Database },
   { key: "attendance", label: "Presensi", short: "Presensi", href: "/dashboard/presensi", icon: CalendarDays },
-  { key: "more", label: "Layanan Lainnya", short: "Lainnya", href: "/dashboard/layanan", icon: Grid3X3 },
 ];
 
 export default function WorkspaceFrame({ active, children }: { active: string; children: ReactNode }) {
