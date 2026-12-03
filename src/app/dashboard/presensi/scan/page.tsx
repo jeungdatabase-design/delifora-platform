@@ -4,10 +4,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   ArrowLeft, Camera, CameraOff, CheckCircle2, Flashlight, FlashlightOff,
-  GraduationCap, QrCode, Search, Users, Volume2, VolumeX
+  QrCode, Search, Volume2, VolumeX
 } from "lucide-react";
 
-type ClassItem = { id: string; name: string; gradeName: string; academicYearId: string };
 type ScanResult = {
   fullName: string;
   identity?: string | null;
@@ -34,9 +33,6 @@ export default function AttendanceQrScannerPage() {
   const lastCodeRef = useRef("");
   const frameRef = useRef<number | null>(null);
   const [org, setOrg] = useState("");
-  const [classes, setClasses] = useState<ClassItem[]>([]);
-  const [classroomId, setClassroomId] = useState("");
-  const [personType, setPersonType] = useState<"student" | "teacher">("student");
   const [date, setDate] = useState(() => {
     const d = new Date();
     return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
@@ -60,17 +56,7 @@ export default function AttendanceQrScannerPage() {
         if (!r.ok) { router.replace("/"); return; }
         const x = await r.json(), membership = x.memberships?.[0];
         if (!membership) { router.replace("/"); return; }
-        const a = await fetch(
-          "/api/attendance?organizationId=" + encodeURIComponent(membership.organization_id) +
-          "&date=" + encodeURIComponent(date) + "&kind=students",
-          { cache: "no-store" }
-        );
-        const data = await a.json();
-        if (!a.ok) throw new Error(data.error || "Data kelas gagal dimuat.");
-        if (live) {
-          setOrg(membership.organization_id);
-          setClasses(data.classes || []);
-        }
+        if (live) setOrg(membership.organization_id);
       } catch (e) {
         if (live) { setNotice(e instanceof Error ? e.message : "Gagal memuat data."); setNoticeKind("error"); }
       }
@@ -129,19 +115,17 @@ export default function AttendanceQrScannerPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           organizationId: org,
-          classroomId: personType === "student" ? classroomId : "",
           date,
-          token: token.trim(),
-          personType
+          token: token.trim()
         })
       });
       const data = await r.json();
       if (!r.ok) throw new Error(data.error || "QR tidak dapat diproses.");
       const identity = data.person?.studentNumber || data.person?.employeeNumber || null;
-      const label = personType === "student" ? (data.className || "Siswa · Hadir") : "Guru · " + data.action;
+      const label = data.personType === "student" ? (data.className || "Siswa · Hadir") : "Guru · " + data.action;
       const at = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
       setResults(old => [{
-        fullName: data.person.fullName, identity, label, at, personType
+        fullName: data.person.fullName, identity, label, at, personType: data.personType
       }, ...old].slice(0, 40));
       setManualToken("");
       setNotice(data.message || "Absensi berhasil disimpan.");
@@ -155,7 +139,7 @@ export default function AttendanceQrScannerPage() {
       busyRef.current = false;
       setBusy(false);
     }
-  }, [org, classroomId, date, personType, feedback]);
+  }, [org, date, feedback]);
 
   const startCamera = useCallback(async () => {
     setCameraError("");
@@ -248,29 +232,10 @@ export default function AttendanceQrScannerPage() {
       </div>
 
       <section style={{ ...panel, marginBottom: 14 }}>
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 9 }}>
-          <button type="button" onClick={() => { setPersonType("student"); setClassroomId(""); setNotice(""); }}
-            style={{ ...control, border: personType === "student" ? "2px solid #1677ff" : "1px solid #e5eaf2", background: personType === "student" ? "#edf5ff" : "#fff", color: personType === "student" ? "#1264d8" : "#66748a", fontWeight: 750, transition: "all 240ms cubic-bezier(0.2, 0.75, 0.25, 1)", transform: personType === "student" ? "translateY(0)" : "translateY(0)", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
-            <GraduationCap size={18}/> Siswa
-          </button>
-          <button type="button" onClick={() => { setPersonType("teacher"); setClassroomId(""); setNotice(""); }}
-            style={{ ...control, border: personType === "teacher" ? "2px solid #1677ff" : "1px solid #e5eaf2", background: personType === "teacher" ? "#edf5ff" : "#fff", color: personType === "teacher" ? "#1264d8" : "#66748a", fontWeight: 750, display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
-            <Users size={18}/> Guru
-          </button>
-        </div>
-        <div style={{ display: "grid", gridTemplateColumns: personType === "student" ? "1fr 1fr" : "1fr", gap: 10, marginTop: 13 }}>
-          <label style={{ display: "grid", gap: 6, color: "#64748b", fontSize: 11, fontWeight: 700 }}>
-            TANGGAL ABSENSI
-            <input type="date" value={date} onChange={e => setDate(e.target.value)} style={control}/>
-          </label>
-          {personType === "student" && <label style={{ display: "grid", gap: 6, color: "#64748b", fontSize: 11, fontWeight: 700 }}>
-            FILTER KELAS
-            <select value={classroomId} onChange={e => setClassroomId(e.target.value)} style={control}>
-              <option value="">Semua kelas aktif</option>
-              {classes.map(c => <option key={c.id} value={c.id}>{c.gradeName} {c.name}</option>)}
-            </select>
-          </label>}
-        </div>
+        <label style={{ display: "grid", gap: 6, color: "#64748b", fontSize: 11, fontWeight: 700 }}>
+          TANGGAL ABSENSI
+          <input type="date" value={date} onChange={e => setDate(e.target.value)} style={control}/>
+        </label>
       </section>
 
       <section style={camera ? { ...panel, position: "fixed", inset: 0, zIndex: 1001, border: 0, borderRadius: 0, padding: 0, margin: 0, boxShadow: "none", background: "#050b18", display: "flex", flexDirection: "column", color: "#fff" } : { ...panel, padding: 12, marginBottom: 14 }}>
