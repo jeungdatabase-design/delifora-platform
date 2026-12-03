@@ -15,7 +15,7 @@ export async function POST(req: NextRequest) {
     if (!org || !teacherId) return NextResponse.json({ error: "Data guru belum lengkap." }, { status: 400 });
     const rawToken = randomBytes(32).toString("base64url");
     const tokenHash = createHash("sha256").update(rawToken).digest("hex");
-    const [, permission, teacher, inserted] = await db.transaction([
+    const [, permission, teacher, , inserted] = await db.transaction([
       db`SELECT set_config('app.neon_user_id', ${uid}, true)`,
       db`SELECT private.df_has_org_permission(${uid}::uuid, ${org}::uuid, 'teachers.manage') AS ok`,
       db`SELECT id FROM public.df_teachers WHERE id=${teacherId}::uuid AND organization_id=${org}::uuid AND employment_status='active'`,
