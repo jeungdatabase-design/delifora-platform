@@ -55,12 +55,15 @@ export default function Home() {
         return;
       }
       const response = await fetch("/api/platform/session", { cache: "no-store" });
+      const sessionResult = await response.json() as SessionInfo & { error?: string; requestId?: string; stage?: string };
       if (!response.ok) {
-        setNotice("Login berhasil, tetapi sesi belum dapat diverifikasi. Coba muat ulang halaman.");
+        setNotice(response.status === 401
+          ? "Login diterima, tetapi sesi belum terbaca. Muat ulang halaman lalu masuk kembali."
+          : `Login diterima, tetapi pemeriksaan sesi mengalami gangguan. Kode: ${sessionResult.requestId?.slice(0, 8) || "tidak tersedia"}.`);
         setSubmitting(false);
         return;
       }
-      const info = await response.json() as SessionInfo;
+      const info = sessionResult;
       if (info.isPlatformSuperAdmin) router.replace("/platform");
       else if (info.memberships?.length) router.replace("/dashboard");
       else setNotice("Akun belum memiliki akses. Hubungi administrator platform.");
