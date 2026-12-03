@@ -13,7 +13,7 @@ export default function AttendanceQrScannerPage() {
   const streamRef = useRef<MediaStream | null>(null);
   const detectorRef = useRef<any>(null);
   const scanningRef = useRef(false);
-  const busyRef = useRef(false);
+  const busyRef = useRef(false);\n  const lastCodeRef = useRef("");
   const [org, setOrg] = useState("");
   const [classes, setClasses] = useState<ClassItem[]>([]);
   const [classroomId, setClassroomId] = useState("");
@@ -96,7 +96,7 @@ export default function AttendanceQrScannerPage() {
         try {
           const codes = await detector.detect(videoRef.current);
           const value = codes?.[0]?.rawValue;
-          if (value && !busyRef.current) await submitToken(value);
+          if (value && value !== lastCodeRef.current && !busyRef.current) { lastCodeRef.current = value; await submitToken(value); }\n          if (!value) lastCodeRef.current = "";
         } catch { /* frame may be unavailable while camera starts */ }
         if (scanningRef.current) requestAnimationFrame(scanFrame);
       };
