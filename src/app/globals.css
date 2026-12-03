@@ -433,3 +433,76 @@
   .skula-bottom-nav{grid-template-columns:1fr!important}
   .workspace-mobile-nav{display:none!important}
 }
+
+
+/* Mobile-first app feel and dedicated student data cards */
+.dashboard-route-enter{animation:dashboardRouteEnter .22s cubic-bezier(.2,.7,.25,1) both}
+@keyframes dashboardRouteEnter{from{opacity:.72;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.dashboard-route-enter{animation:none!important}}
+.students-mobile-list{display:none}
+@media(max-width:700px){
+  .workspace-main .students-content{padding:16px 14px calc(108px + env(safe-area-inset-bottom))}
+  .workspace-main .students-top{min-height:58px}
+  .workspace-main .students-title h1{font-size:25px;letter-spacing:-.6px}
+  .workspace-main .students-title p{font-size:12px;line-height:1.5}
+  .workspace-main .students-toolbar{display:flex;flex-direction:column;align-items:stretch;gap:10px}
+  .workspace-main .students-toolbar>span{font-size:12px;color:#8390a5}
+  .workspace-main .students-panel{padding:12px!important;border-radius:20px!important}
+  .workspace-main .students-table-wrap{display:none!important}
+  .workspace-main .students-mobile-list{display:grid;gap:10px}
+  .workspace-main .student-mobile-card{
+    padding:14px;border:1px solid #e9eef5;border-radius:17px;
+    background:#fff;box-shadow:0 5px 16px #10254b07;
+  }
+  .workspace-main .student-mobile-main{display:flex;align-items:center;gap:10px;min-width:0}
+  .workspace-main .student-avatar{
+    width:42px;height:42px;flex:0 0 42px;border-radius:14px;
+    display:grid;place-items:center;background:#eaf2ff;color:#1769e8;
+    font-size:17px;font-weight:800;
+  }
+  .workspace-main .student-mobile-identity{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}
+  .workspace-main .student-mobile-identity b{
+    color:#17233b;font-size:14px;line-height:1.3;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  }
+  .workspace-main .student-mobile-identity span,
+  .workspace-main .student-mobile-meta{font-size:11px;color:#8490a2}
+  .workspace-main .student-mobile-meta{
+    display:flex;flex-wrap:wrap;gap:6px 14px;margin:12px 0 0;
+    padding-top:10px;border-top:1px solid #f0f2f6;
+  }
+  .workspace-main .student-mobile-actions{
+    display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;
+  }
+  .workspace-main .student-mobile-actions button{
+    display:flex;align-items:center;justify-content:center;gap:6px;
+    min-height:40px;border:1px solid #e5eaf2;border-radius:11px;
+    background:#f9fbfe;color:#40516b;font-size:12px;font-weight:700;
+  }
+  .workspace-main .student-mobile-actions button:first-child{
+    border-color:#d8e7ff;background:#f1f6ff;color:#1769e8;
+  }
+  .workspace-main .student-status{font-size:10px;padding:5px 8px;border-radius:20px;white-space:nowrap}
+  .workspace-main .student-modal-backdrop{align-items:flex-end!important}
+  .workspace-main .student-modal{width:100%!important;border-radius:22px 22px 0 0!important}
+  .workspace-main .student-modal-head h2{font-size:19px}
+  .workspace-main .student-form-grid{gap:12px!important}
+  .workspace-main .student-modal-actions button{min-height:48px!important}
+  .workspace-main .students-search{border-radius:14px}
+  .workspace-main .students-search input{font-size:15px}
+  .workspace-main .students-empty{padding:30px 18px}
+  .workspace-main .students-empty span{font-size:12px;line-height:1.5}
+  /* Attendance cards: balanced status controls and cleaner density */
+  .workspace-main .students-panel article[style*="border: 1px solid"]{
+    border-radius:16px!important;padding:14px!important;
+  }
+  .workspace-main .students-panel article[style*="border: 1px solid"]>div:nth-child(2){
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important;
+  }
+  .workspace-main .students-panel article[style*="border: 1px solid"]>div:nth-child(2) button{
+    min-height:42px;padding:8px 6px!important;border-radius:11px!important;font-size:12px!important;
+  }
+  .workspace-main .students-panel article[style*="border: 1px solid"]>div:nth-child(2) button:last-child{
+    grid-column:span 2;
+  }
+}
