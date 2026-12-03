@@ -36,14 +36,14 @@ type Organization = {
   created_at: string;
   subscription_status: string | null;
   plan_name: string | null;
-  masa coba_ends_at: string | null;
+  trial_ends_at: string | null;
   ends_at: string | null;
 };
 type Subscription = {
   id: string;
   status: string;
   starts_at: string;
-  masa coba_ends_at: string | null;
+  trial_ends_at: string | null;
   ends_at: string | null;
   created_at: string;
   organization_name: string;
@@ -225,7 +225,7 @@ export default function PlatformPage() {
         {page === "subscriptions" ? <section className="panel">
           <div className="panel-head"><div><h3>Langganan</h3><p>Pantau masa masa coba, status, dan paket setiap lembaga</p></div><button className="secondary" onClick={() => void load()}><RefreshCw size={14}/> Muat ulang</button></div>
           <div className="table-wrap"><table><thead><tr><th>Lembaga</th><th>Paket</th><th>Harga/tahun</th><th>Status</th><th>Mulai</th><th>Masa coba berakhir</th></tr></thead><tbody>
-            {(data?.subscriptions ?? []).map(item => <tr key={item.id}><td>{item.organization_name}</td><td>{item.plan_name}</td><td>{rupiah(item.price_amount)}</td><td><span className="status-tag">{statusLabel(item.status)}</span></td><td>{dateLabel(item.starts_at)}</td><td>{dateLabel(item.masa coba_ends_at)}</td></tr>)}
+            {(data?.subscriptions ?? []).map(item => <tr key={item.id}><td>{item.organization_name}</td><td>{item.plan_name}</td><td>{rupiah(item.price_amount)}</td><td><span className="status-tag">{statusLabel(item.status)}</span></td><td>{dateLabel(item.starts_at)}</td><td>{dateLabel(item.trial_ends_at)}</td></tr>)}
           </tbody></table></div>
         </section> : null}
 
