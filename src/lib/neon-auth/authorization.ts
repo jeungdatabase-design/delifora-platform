@@ -2,6 +2,7 @@ import "server-only";
 
 import { db } from "@/lib/neon-auth/database";
 import { requireNeonUser } from "@/lib/neon-auth/server";
+import { organizationHasFeature } from "@/lib/neon-auth/entitlements";
 
 /**
  * Delifora uses the Neon Auth UUID as the canonical platform user ID.
@@ -52,6 +53,37 @@ export async function requireOrganizationPermission(
   }
 
   return { user, platformUserId, organizationId, permissionCode };
+}
+
+/**
+ * Package entitlement and member permission are independent checks.
+ * A request must pass both checks before a module API performs its work.
+ */
+export async function requireOrganizationAccess(
+  organizationId: string,
+  featureCode: string,
+  permissionCode: string
+) {
+  if (!organizationId || !featureCode || !permissionCode) {
+    throw new Error("Permintaan akses tidak valid.");
+  }
+
+  const { user, platformUserId } = await requireOrganizationPermission(
+    organizationId,
+    permissionCode
+  );
+
+  const featureAllowed = await organizationHasFeature(
+    user.id,
+    organizationId,
+    featureCode
+  );
+
+  if (!featureAllowed) {
+    throw new Error("Fitur ini tidak termasuk dalam paket aktif lembaga atau masa akses telah berakhir.");
+  }
+
+  return { user, platformUserId, organizationId, featureCode, permissionCode };
 }
 
 export async function requirePlatformSuperAdmin() {
