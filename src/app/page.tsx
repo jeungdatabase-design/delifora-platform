@@ -8,6 +8,7 @@ import { neonAuthClient } from "@/lib/neon-auth/client";
 
 type SessionInfo = {
   authenticated: boolean;
+  stage?: string;
   isPlatformSuperAdmin?: boolean;
   memberships?: Array<{ id: string; organization_id: string; organization_name: string }>;
 };
@@ -59,7 +60,7 @@ export default function Home() {
       if (!response.ok) {
         setNotice(response.status === 401
           ? "Login diterima, tetapi sesi belum terbaca. Muat ulang halaman lalu masuk kembali."
-          : `Login diterima, tetapi pemeriksaan sesi mengalami gangguan. Kode: ${sessionResult.requestId?.slice(0, 8) || "tidak tersedia"}.`);
+          : `Login diterima, tetapi pemeriksaan sesi gagal pada tahap: ${sessionResult.stage || "tidak diketahui"}. Kode: ${sessionResult.requestId?.slice(0, 8) || "tidak tersedia"}.`);
         setSubmitting(false);
         return;
       }
