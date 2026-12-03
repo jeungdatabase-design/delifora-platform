@@ -630,3 +630,78 @@
     scroll-margin-block:24px 40px!important;
   }
 }
+
+
+/* Shared keyboard-aware form sheets for Students and Teachers */
+@media(max-width:700px){
+  .student-modal-backdrop,.teacher-modal-backdrop{
+    position:fixed!important;left:0!important;right:0!important;top:0!important;
+    bottom:var(--keyboard-offset,0px)!important;
+    height:var(--keyboard-vh,100dvh)!important;
+    max-height:var(--keyboard-vh,100dvh)!important;
+    display:flex!important;align-items:flex-end!important;justify-content:center!important;
+    padding:0!important;margin:0!important;overflow:hidden!important;
+    overscroll-behavior:none!important;touch-action:none!important;
+  }
+  .student-modal,.teacher-modal{
+    width:100%!important;max-width:none!important;
+    height:100%!important;max-height:100%!important;min-height:0!important;
+    margin:0!important;padding:0!important;box-sizing:border-box!important;
+    display:flex!important;flex-direction:column!important;
+    overflow:hidden!important;overscroll-behavior:none!important;
+    border-radius:22px 22px 0 0!important;
+    padding-bottom:env(safe-area-inset-bottom)!important;
+    touch-action:pan-y!important;
+  }
+  .student-modal-head,.teacher-modal .student-modal-head{
+    flex:0 0 auto!important;min-height:68px!important;
+    margin:0!important;padding:15px 18px 12px!important;
+    background:#fff!important;border-bottom:1px solid #eef1f6!important;
+  }
+  .student-modal form.student-edit-form{
+    flex:1 1 auto!important;min-height:0!important;
+    display:flex!important;flex-direction:column!important;
+    overflow:hidden!important;
+  }
+  .student-edit-scroll,.teacher-modal-scroll{
+    flex:1 1 auto!important;min-height:0!important;max-height:none!important;
+    overflow-y:auto!important;overflow-x:hidden!important;
+    overscroll-behavior-y:contain!important;
+    -webkit-overflow-scrolling:touch!important;touch-action:pan-y!important;
+    padding:15px 18px 26px!important;
+    scroll-padding-top:24px!important;scroll-padding-bottom:40px!important;
+  }
+  .student-edit-scroll .student-form-grid,.teacher-modal-scroll .student-form-grid{
+    display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+    gap:13px!important;padding-bottom:8px!important;
+  }
+  .student-edit-scroll .student-form-grid label,
+  .teacher-modal-scroll .student-form-grid label{
+    display:grid!important;gap:7px!important;font-size:12px!important;
+  }
+  .student-edit-scroll input,.student-edit-scroll select,
+  .teacher-modal-scroll input,.teacher-modal-scroll select{
+    width:100%!important;min-height:49px!important;box-sizing:border-box!important;
+    padding:12px 13px!important;border:1px solid #dce4f0!important;
+    border-radius:12px!important;background:#fff!important;
+    font-size:16px!important;line-height:1.3!important;
+    scroll-margin-top:26px!important;scroll-margin-bottom:44px!important;
+    -webkit-appearance:none;
+  }
+  .student-modal-actions,.teacher-modal-footer{
+    flex:0 0 auto!important;display:grid!important;
+    grid-template-columns:.8fr 1.2fr!important;gap:9px!important;
+    margin:0!important;padding:11px 18px calc(11px + env(safe-area-inset-bottom))!important;
+    background:#fff!important;border-top:1px solid #eef1f6!important;
+    box-shadow:0 -6px 18px rgba(16,37,75,.06)!important;
+  }
+  .student-modal-actions button,.teacher-modal-footer button{
+    min-height:48px!important;justify-content:center!important;
+    font-size:13px!important;border-radius:12px!important;
+  }
+  .student-modal .students-notice{flex:0 0 auto!important;margin:8px 18px!important}
+  .student-edit-scroll input:focus,.student-edit-scroll select:focus,
+  .teacher-modal-scroll input:focus,.teacher-modal-scroll select:focus{
+    outline:2px solid #9fc5ff!important;outline-offset:1px!important;
+  }
+}
