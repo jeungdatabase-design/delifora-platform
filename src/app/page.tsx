@@ -99,7 +99,7 @@ export default function Home() {
       </form>
       {notice ? <p className="notice">{notice}</p> : null}
       <p className="register-login">Belum punya akun? <Link href="/daftar">Daftar dan buat lembaga</Link></p>
-      <p className="footnote">Akun Anda terlindungi. Selamat bekerja.</p>
+
     </section>
   </main>;
 }
