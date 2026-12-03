@@ -77,7 +77,7 @@ const rupiah = (value: number | string) =>
 const dateLabel = (value: string | null) =>
   value ? new Intl.DateTimeFormat("id-ID", { dateStyle: "medium" }).format(new Date(value)) : "—";
 const statusLabel = (value: string | null) => {
-  if (value === "masa coba") return "Masa coba";
+  if (value === "trial") return "Masa coba";
   if (value === "active") return "Aktif";
   if (value === "expired") return "Berakhir";
   if (value === "suspended") return "Ditangguhkan";
