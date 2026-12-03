@@ -57,6 +57,7 @@ export async function GET() {
     }
 
     return NextResponse.json({
+      user: { email: data.user.email, name: data.user.name },
       summary: (results[2] as Array<Record<string, number>>)[0] ?? {},
       organizations: results[3],
       subscriptions: results[4],
