@@ -506,3 +506,17 @@
     grid-column:span 2;
   }
 }
+
+
+/* Calm app-like route changes and six-state attendance layout */
+.dashboard-route-enter{animation:dashboardRouteEnter .16s ease-out both}
+@keyframes dashboardRouteEnter{from{opacity:.94}to{opacity:1}}
+.attendance-summary{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-bottom:16px}
+@media(max-width:700px){
+  .attendance-summary{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .workspace-main .students-panel article[style*="border: 1px solid"]>div:nth-child(2) button:last-child{grid-column:auto!important}
+  .workspace-main .students-panel article[style*="border: 1px solid"]>div:nth-child(2){grid-template-columns:repeat(3,minmax(0,1fr))!important}
+  .workspace-main .students-panel article[style*="border: 1px solid"]>div:nth-child(2) button{min-height:44px!important;font-size:11px!important}
+  .dashboard-route-enter{animation:dashboardRouteEnter .16s ease-out both}
+}
+@media(prefers-reduced-motion:reduce){.dashboard-route-enter{animation:none!important}}
