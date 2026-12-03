@@ -15,7 +15,8 @@
     "react-dom": "^19.2.0",
     "@neondatabase/serverless": "latest",
     "server-only": "latest",
-    "@neon/auth": "latest"
+    "@neon/auth": "latest",
+    "qrcode": "^1.5.4"
   },
   "devDependencies": {
     "@types/node": "^22.15.30",
@@ -23,6 +24,7 @@
     "@types/react-dom": "^19.1.7",
     "eslint": "^9.30.1",
     "eslint-config-next": "^16.0.0",
-    "typescript": "^5.8.3"
+    "typescript": "^5.8.3",
+    "@types/qrcode": "^1.5.5"
   }
 }
