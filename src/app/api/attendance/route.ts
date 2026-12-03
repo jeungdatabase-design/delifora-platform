@@ -9,17 +9,19 @@ async function getUser(){const {data,error}=await neonAuth.getSession();return e
 export async function GET(req:NextRequest){
  try{
  const user=await getUser();if(!user)return NextResponse.json({error:"Silakan masuk kembali."},{status:401});
- const org=clean(req.nextUrl.searchParams.get("organizationId")),date=clean(req.nextUrl.searchParams.get("date")),classId=clean(req.nextUrl.searchParams.get("classroomId"));
+ const org=clean(req.nextUrl.searchParams.get("organizationId")),date=clean(req.nextUrl.searchParams.get("date")),classId=clean(req.nextUrl.searchParams.get("classroomId")),kind=clean(req.nextUrl.searchParams.get("kind"));
+ if(kind&&!["students","teachers"].includes(kind))return NextResponse.json({error:"Jenis presensi tidak dikenal."},{status:400});
+ if(classId&&!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(classId))return NextResponse.json({error:"Pilihan kelas tidak valid."},{status:400});
  if(!org)return NextResponse.json({error:"Lembaga belum dipilih."},{status:400});
  const [,access,years,classes,teachers,students,studentRecords,teacherRecords,monthly]=await db.transaction([
  db`SELECT set_config('app.neon_user_id',${user},true)`,
  db`SELECT private.df_is_org_member(${user}::uuid,${org}::uuid) AS ok`,
  db`SELECT id,name,is_active AS "isActive" FROM public.df_academic_years WHERE organization_id=${org}::uuid ORDER BY start_date DESC`,
  db`SELECT c.id,c.name,g.name AS "gradeName",c.academic_year_id AS "academicYearId" FROM public.df_classrooms c JOIN public.df_grade_levels g ON g.id=c.grade_level_id WHERE c.organization_id=${org}::uuid AND c.is_active ORDER BY g.sort_order,c.name`,
- db`SELECT id,full_name AS "fullName",employee_number AS "employeeNumber" FROM public.df_teachers WHERE organization_id=${org}::uuid AND employment_status='active' ORDER BY full_name`,
- db`SELECT s.id,s.full_name AS "fullName",s.national_student_number AS "studentNumber",e.classroom_id AS "classroomId" FROM public.df_enrollments e JOIN public.df_students s ON s.id=e.student_id WHERE e.organization_id=${org}::uuid AND e.enrollment_status='active' AND s.student_status='active' AND (NULLIF(${classId},'') IS NULL OR e.classroom_id=NULLIF(${classId},'')::uuid) ORDER BY s.full_name`,
- db`SELECT student_id AS "studentId",status,check_in AS "checkIn",notes FROM public.df_student_attendance WHERE organization_id=${org}::uuid AND attendance_date=COALESCE(NULLIF(${date},'')::date,CURRENT_DATE) AND (NULLIF(${classId},'') IS NULL OR classroom_id=NULLIF(${classId},'')::uuid)`,
- db`SELECT teacher_id AS "teacherId",status,check_in AS "checkIn",check_out AS "checkOut",notes FROM public.df_teacher_attendance WHERE organization_id=${org}::uuid AND attendance_date=COALESCE(NULLIF(${date},'')::date,CURRENT_DATE)`,
+ db`SELECT id,full_name AS "fullName",employee_number AS "employeeNumber" FROM public.df_teachers WHERE organization_id=${org}::uuid AND employment_status='active' AND (${kind} <> 'students') ORDER BY full_name`,
+ db`SELECT s.id,s.full_name AS "fullName",s.national_student_number AS "studentNumber",e.classroom_id AS "classroomId" FROM public.df_enrollments e JOIN public.df_students s ON s.id=e.student_id WHERE e.organization_id=${org}::uuid AND e.enrollment_status='active' AND s.student_status='active' AND (${kind} <> 'teachers') AND (NULLIF(${classId},'') IS NULL OR e.classroom_id=NULLIF(${classId},'')::uuid) ORDER BY s.full_name`,
+ db`SELECT student_id AS "studentId",status,check_in AS "checkIn",notes FROM public.df_student_attendance WHERE organization_id=${org}::uuid AND attendance_date=COALESCE(NULLIF(${date},'')::date,CURRENT_DATE) AND (${kind} <> 'teachers') AND (NULLIF(${classId},'') IS NULL OR classroom_id=NULLIF(${classId},'')::uuid)`,
+ db`SELECT teacher_id AS "teacherId",status,check_in AS "checkIn",check_out AS "checkOut",notes FROM public.df_teacher_attendance WHERE organization_id=${org}::uuid AND attendance_date=COALESCE(NULLIF(${date},'')::date,CURRENT_DATE) AND (${kind} <> 'students')`,
  db`SELECT status,count(*)::int AS total FROM public.df_student_attendance WHERE organization_id=${org}::uuid AND attendance_date>=date_trunc('month',CURRENT_DATE)::date GROUP BY status`
  ]);
  if(!access[0]?.ok)return NextResponse.json({error:"Akses lembaga ditolak."},{status:403});
