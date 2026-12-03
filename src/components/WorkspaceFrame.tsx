@@ -8,7 +8,7 @@ import type { ReactNode } from "react";
 const items = [
   { key: "home", label: "Beranda", short: "Beranda", href: "/dashboard", icon: Home },
   { key: "data", label: "Data Induk", short: "Data Induk", href: "/dashboard/data-induk", icon: Database },
-  { key: "attendance", label: "Presensi", short: "Presensi", href: "/dashboard/presensi", icon: CalendarDays },
+  { key: "attendance", label: "Presensi", short: "Presensi", href: "/dashboard/presensi/scan", icon: CalendarDays },
 ];
 
 export default function WorkspaceFrame({ active, children }: { active: string; children: ReactNode }) {
