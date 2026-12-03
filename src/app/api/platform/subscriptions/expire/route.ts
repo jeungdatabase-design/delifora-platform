@@ -5,12 +5,7 @@ import { db } from "@/lib/neon-auth/database";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-/**
- * Administrative maintenance endpoint.
- * It is intentionally unavailable to ordinary organization members.
- * A scheduler can call a dedicated service endpoint after the production
- * secret and deployment policy have been configured.
- */
+/** Manual maintenance endpoint restricted to platform super administrators. */
 export async function POST() {
   try {
     const { data, error } = await neonAuth.getSession();
@@ -20,22 +15,25 @@ export async function POST() {
       return NextResponse.json({ error: "Autentikasi diperlukan." }, { status: 401 });
     }
 
-    const results = await db.transaction([
+    const authorization = await db.transaction([
       db`SELECT set_config('app.neon_user_id', ${userId}, true)`,
       db`SELECT EXISTS (
         SELECT 1 FROM public.df_platform_admins
         WHERE user_id = ${userId}::uuid AND role = 'super_admin'
-      ) AS allowed`,
-      db`SELECT expired_trials, expired_active
-        FROM private.df_expire_subscriptions()`
+      ) AS allowed`
     ]);
 
-    const authorization = results[1] as Array<{ allowed: boolean }>;
-    if (authorization[0]?.allowed !== true) {
-      return NextResponse.json({ error: "Akses administrator platform diperlukan." }, { status: 403 });
+    const adminRows = authorization[1] as Array<{ allowed: boolean }>;
+    if (adminRows[0]?.allowed !== true) {
+      return NextResponse.json(
+        { error: "Akses administrator platform diperlukan." },
+        { status: 403 }
+      );
     }
 
-    const outcome = results[2] as Array<{
+    const result = await db`SELECT expired_trials, expired_active
+      FROM private.df_expire_subscriptions()`;
+    const outcome = result as Array<{
       expired_trials: number | string;
       expired_active: number | string;
     }>;
