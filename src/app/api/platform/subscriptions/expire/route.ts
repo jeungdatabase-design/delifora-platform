@@ -1,0 +1,50 @@
+import { NextResponse } from "next/server";
+import { neonAuth } from "@/lib/neon-auth/server";
+import { db } from "@/lib/neon-auth/database";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+/** Manual maintenance endpoint restricted to platform super administrators. */
+export async function POST() {
+  try {
+    const { data, error } = await neonAuth.getSession();
+    const userId = data?.user?.id;
+
+    if (error || !userId) {
+      return NextResponse.json({ error: "Autentikasi diperlukan." }, { status: 401 });
+    }
+
+    // Use the SECURITY DEFINER authorization function so table RLS cannot
+    // accidentally hide a legitimate platform-admin record.
+    const authorization = await db`SELECT private.df_is_platform_super_admin(
+      ${userId}::uuid
+    ) AS allowed`;
+    const adminRows = authorization as Array<{ allowed: boolean }>;
+
+    if (adminRows[0]?.allowed !== true) {
+      return NextResponse.json(
+        { error: "Akses administrator platform diperlukan." },
+        { status: 403 }
+      );
+    }
+
+    const result = await db`SELECT expired_trials, expired_active
+      FROM private.df_expire_subscriptions()`;
+    const outcome = result as Array<{
+      expired_trials: number | string;
+      expired_active: number | string;
+    }>;
+
+    return NextResponse.json({
+      success: true,
+      expiredTrials: Number(outcome[0]?.expired_trials ?? 0),
+      expiredActive: Number(outcome[0]?.expired_active ?? 0)
+    }, { headers: { "Cache-Control": "no-store" } });
+  } catch {
+    return NextResponse.json(
+      { error: "Proses pembaruan langganan belum dapat dijalankan." },
+      { status: 500, headers: { "Cache-Control": "no-store" } }
+    );
+  }
+}
