@@ -2,15 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, BookOpen, GraduationCap, Users, CalendarDays, School } from "lucide-react";
+import { Home, Database, CalendarDays, Grid3X3, School } from "lucide-react";
 import type { ReactNode } from "react";
 
 const items = [
-  { key: "home", label: "Beranda", href: "/dashboard", icon: Home },
-  { key: "academic", label: "Akademik", href: "/dashboard/akademik", icon: BookOpen },
-  { key: "students", label: "Peserta Didik", href: "/dashboard/peserta-didik", icon: GraduationCap },
-  { key: "teachers", label: "Guru & Staf", href: "/dashboard/guru", icon: Users },
-  { key: "attendance", label: "Presensi", href: "/dashboard/presensi", icon: CalendarDays },
+  { key: "home", label: "Beranda", short: "Beranda", href: "/dashboard", icon: Home },
+  { key: "data", label: "Data Induk", short: "Data Induk", href: "/dashboard/data-induk", icon: Database },
+  { key: "attendance", label: "Presensi", short: "Presensi", href: "/dashboard/presensi", icon: CalendarDays },
+  { key: "more", label: "Layanan Lainnya", short: "Lainnya", href: "/dashboard/layanan", icon: Grid3X3 },
 ];
 
 export default function WorkspaceFrame({ active, children }: { active: string; children: ReactNode }) {
@@ -29,7 +28,7 @@ export default function WorkspaceFrame({ active, children }: { active: string; c
     </aside>
     <div className="workspace-main">{children}</div>
     <nav className="workspace-mobile-nav" aria-label="Navigasi utama">
-      {items.map(item => { const Icon = item.icon; const selected = active === item.key; return <Link key={item.key} href={item.href} className={selected ? "selected" : ""}><Icon size={19}/><span>{item.label === "Peserta Didik" ? "Siswa" : item.label === "Guru & Staf" ? "Guru" : item.label}</span></Link>; })}
+      {items.map(item => { const Icon = item.icon; const selected = active === item.key || (item.key === "home" && pathname === "/dashboard"); return <Link key={item.key} href={item.href} className={selected ? "selected" : ""}><Icon size={19}/><span>{item.short}</span></Link>; })}
     </nav>
   </div>;
 }
