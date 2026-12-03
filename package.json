@@ -16,7 +16,7 @@
     "react-dom": "^19.2.0",
     "@neondatabase/serverless": "latest",
     "server-only": "latest",
-    "@neondatabase/auth": "0.7.0-beta"
+    "@neon/auth": "latest"
   },
   "devDependencies": {
     "@types/node": "^22.15.30",
