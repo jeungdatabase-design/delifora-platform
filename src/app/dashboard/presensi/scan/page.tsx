@@ -236,13 +236,13 @@ export default function AttendanceQrScannerPage() {
       </button>
       <div className="school-brand">
         <span className="school-logo"><QrCode size={20}/></span>
-        <span><b>delifora</b><small>ABSENSI DIGITAL</small></span>
+        <span><b>delifora</b><small>RUANG LEMBAGA</small></span>
       </div>
     </header>
 
     <section className="students-content" style={{ width: "100%", maxWidth: 900, margin: "0 auto", padding: "14px 14px 28px" }}>
       <div style={{ marginBottom: 12 }}>
-        <span className="eyebrow">ABSENSI DIGITAL</span>
+        <span className="eyebrow">SCAN QR</span>
         <h1 style={{ color: "#071b4a", fontSize: 23, margin: "4px 0" }}>Scan Kehadiran</h1>
         <p style={{ color: "#71809b", fontSize: 12, margin: 0 }}>Arahkan QR identitas ke bingkai pemindai.</p>
       </div>
@@ -250,7 +250,7 @@ export default function AttendanceQrScannerPage() {
       <section style={{ ...panel, marginBottom: 14 }}>
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 9 }}>
           <button type="button" onClick={() => { setPersonType("student"); setClassroomId(""); setNotice(""); }}
-            style={{ ...control, border: personType === "student" ? "2px solid #1677ff" : "1px solid #e5eaf2", background: personType === "student" ? "#edf5ff" : "#fff", color: personType === "student" ? "#1264d8" : "#66748a", fontWeight: 750, display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
+            style={{ ...control, border: personType === "student" ? "2px solid #1677ff" : "1px solid #e5eaf2", background: personType === "student" ? "#edf5ff" : "#fff", color: personType === "student" ? "#1264d8" : "#66748a", fontWeight: 750, transition: "all 240ms cubic-bezier(0.2, 0.75, 0.25, 1)", transform: personType === "student" ? "translateY(0)" : "translateY(0)", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
             <GraduationCap size={18}/> Absensi Siswa
           </button>
           <button type="button" onClick={() => { setPersonType("teacher"); setClassroomId(""); setNotice(""); }}
