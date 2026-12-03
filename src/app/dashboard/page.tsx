@@ -74,7 +74,7 @@ export default function DashboardPage() {
           <div className="school-module-grid">
             <Link className="school-module-link" href="/dashboard/akademik"><BookOpen/><b>Akademik</b><small>Tahun ajaran, tingkat kelas, rombel, dan penempatan siswa · Kelola akademik</small></Link>
             <Link className="school-module-link" href="/dashboard/peserta-didik"><GraduationCap/><b>Peserta didik</b><small>Data dan administrasi siswa · Kelola data</small></Link>
-            <div><Users/><b>Guru & tenaga pendidik</b><small>Data pendidik lembaga</small></div>
+            <Link className="school-module-link" href="/dashboard/guru"><Users/><b>Guru & tenaga pendidik</b><small>Data guru, kontak, status kepegawaian · Kelola pendidik</small></Link>
             <div><ShieldCheck/><b>Hak akses</b><small>Keanggotaan terverifikasi</small></div>
           </div>
           <div className="school-module-grid">
