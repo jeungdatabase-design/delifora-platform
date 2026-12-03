@@ -17,13 +17,13 @@ export const neonAuth = createNeonAuth({
 export async function getNeonSession() {
   const { data, error } = await neonAuth.getSession();
   if (error) throw new Error("Sesi akun tidak dapat diverifikasi.");
-  return data?.session ? data : null;
+  return data?.user ? data : null;
 }
 
 export async function requireNeonUser() {
-  const result = await getNeonSession();
-  if (!result?.session?.user?.id) {
+  const session = await getNeonSession();
+  if (!session?.user?.id) {
     throw new Error("Akses ditolak. Silakan masuk kembali.");
   }
-  return result.session.user;
+  return session.user;
 }
