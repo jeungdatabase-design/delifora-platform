@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { BookOpen, GraduationCap, Users, CalendarDays, LogOut, School, ChevronRight, Clock3 } from "lucide-react";
+import { Database, CalendarDays, LogOut, School, ChevronRight, Clock3 } from "lucide-react";
 import WorkspaceFrame from "@/components/WorkspaceFrame";
 import { neonAuthClient } from "@/lib/neon-auth/client";
 
@@ -15,10 +15,8 @@ function formatToday() { return new Intl.DateTimeFormat("id-ID", { weekday: "lon
 function formatDate(value: string | null) { return value ? new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "long", year: "numeric" }).format(new Date(value)) : "—"; }
 
 const apps = [
-  { title: "Akademik", description: "Atur tahun ajaran dan kelas", href: "/dashboard/akademik", icon: BookOpen, color: "violet" },
-  { title: "Peserta Didik", description: "Kelola data siswa", href: "/dashboard/peserta-didik", icon: GraduationCap, color: "blue" },
-  { title: "Guru", description: "Data guru dan tenaga pendidik", href: "/dashboard/guru", icon: Users, color: "teal" },
-  { title: "Kehadiran", description: "Catat kehadiran siswa dan guru", href: "/dashboard/presensi", icon: CalendarDays, color: "orange" },
+  { title: "Data Induk", description: "Kelola akademik, siswa, dan guru", href: "/dashboard/data-induk", icon: Database, color: "blue" },
+  { title: "Presensi", description: "Catat kehadiran siswa dan guru", href: "/dashboard/presensi", icon: CalendarDays, color: "orange" },
 ];
 
 export default function DashboardPage() {
@@ -56,7 +54,7 @@ export default function DashboardPage() {
       {selected ? <>
         <section className="skula-greeting"><div><span className="skula-kicker">BERANDA</span><h1>{greeting()}, {firstName} 👋</h1><p>{formatToday()}</p></div><div className="skula-date-icon"><School size={25}/></div></section>
         <section className="skula-school-card"><div className="skula-school-symbol"><School size={22}/></div><div className="skula-school-name"><small>LEMBAGA ANDA</small><b>{selected.organization_name}</b><span>Semua kegiatan sekolah dalam satu tempat</span></div><ChevronRight size={19}/></section>
-        <div className="skula-section-title"><div><h2>Aplikasi</h2><p>Pilih layanan yang ingin dibuka</p></div></div>
+        <div className="skula-section-title"><div><h2>Aplikasi</h2><p>Pilih layanan utama lembaga</p></div></div>
         <section className="skula-app-grid">{apps.map(app => { const Icon = app.icon; return <Link href={app.href} className="skula-app-tile" key={app.href}><span className={"skula-app-icon "+app.color}><Icon size={27}/></span><b>{app.title}</b><small>{app.description}</small></Link>; })}</section>
         <section className="skula-plan-card"><div className="skula-plan-icon"><Clock3 size={21}/></div><div className="skula-plan-copy"><small>PAKET LEMBAGA</small><b>{subscription?.planName || "Paket belum tersedia"}</b><span>{subscription?.status === "trial" ? "Masa coba sampai "+formatDate(subscription.trialEndsAt) : subscription?.status === "active" ? "Aktif sampai "+formatDate(subscription.endsAt) : "Lihat informasi paket lembaga"}</span></div>{subscription?.status === "trial" && <span className="skula-days">{subscription.daysRemaining ?? 0} hari lagi</span>}</section>
       </> : <section className="skula-empty"><div className="skula-empty-icon"><School size={30}/></div><h2>Lembaga belum tersedia</h2><p>Akun ini belum terhubung dengan lembaga. Silakan hubungi pengelola untuk mendapatkan akses.</p></section>}
