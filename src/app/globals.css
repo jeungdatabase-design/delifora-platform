@@ -38,3 +38,21 @@
 .school-notice{display:flex;align-items:flex-start;gap:10px;background:#fff7e8;border:1px solid #f6e3bf;color:#885a12;padding:14px;border-radius:12px;font-size:12px;line-height:1.6;margin:18px 0}.school-empty{text-align:center;padding:38px 20px}.school-empty p{max-width:550px;margin:8px auto 18px}.school-footnote{color:#9aa5b6;font-size:10px;text-align:center;margin-top:25px}.invite-center{min-height:100vh}.invite-card form{display:grid;gap:10px}.invite-card form label{font-size:12px;font-weight:700;margin-top:8px}.invite-card form input{width:100%;border:1px solid #dce4f0;border-radius:11px;padding:13px 14px}.invite-card form button{display:flex;align-items:center;justify-content:center;gap:8px}.invite-loading{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:12px;padding:18px 0}
 @media(max-width:900px){.school-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:600px){.school-content{padding:22px 14px}.school-heading{align-items:flex-start;gap:10px}.school-heading h1{font-size:20px}.school-heading .secondary{font-size:0}.school-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.school-module-grid{grid-template-columns:1fr}.school-welcome{padding:22px}.school-welcome h2{font-size:17px}.school-welcome-icon{display:none}.school-topbar{padding:0 15px}}
+
+/* Public self-service registration */
+.register-center{padding-top:30px;padding-bottom:30px}
+.register-card{width:min(100%,480px)}
+.register-back{display:inline-flex;align-items:center;gap:7px;color:#71809b;text-decoration:none;font-size:11px;margin-bottom:22px}
+.register-back:hover,.register-login a{color:var(--blue)}
+.register-card h1{font-size:25px}
+.register-card form{gap:9px;margin-top:22px}
+.register-card label{margin-top:5px}
+.register-card select{width:100%;border:1px solid #dce4f0;border-radius:11px;padding:13px 14px;background:white;color:var(--ink);font:inherit}
+.register-section-title{display:flex;align-items:center;gap:10px;margin:8px 0 4px;color:var(--navy);font-size:12px}
+.register-section-title span{width:25px;height:25px;border-radius:8px;background:#eaf2ff;color:var(--blue);display:grid;place-items:center;font-size:10px;font-weight:800}
+.register-second{margin-top:17px}
+.register-submit{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:17px}
+.register-login{text-align:center;font-size:12px;color:#71809b;margin:17px 0 0}
+.register-login a{font-weight:700;text-decoration:none}
+.register-login a:hover{text-decoration:underline}
+@media(max-width:600px){.register-card{padding:25px 21px}.register-card h1{font-size:22px}}
