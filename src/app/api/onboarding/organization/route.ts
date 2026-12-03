@@ -46,9 +46,13 @@ export async function POST(request: NextRequest) {
     }
 
     const slug = makeSlug(name);
-    const created = await db`SELECT organization_id, organization_slug FROM private.df_provision_organization(
-      ${userId}::uuid, ${name}, ${slug}, ${institutionType}
-    )` as Array<{ organization_id: string; organization_slug: string }>;
+    const provisioned = await db.transaction([
+      db`SELECT set_config('app.neon_user_id', ${userId}, true)`,
+      db`SELECT organization_id, organization_slug FROM private.df_provision_organization(
+        ${userId}::uuid, ${name}, ${slug}, ${institutionType}
+      )`
+    ]);
+    const created = provisioned[1] as Array<{ organization_id: string; organization_slug: string }>;
 
     if (!created.length) {
       return NextResponse.json({ error: "Akun belum dapat diverifikasi untuk membuat lembaga. Silakan masuk kembali." }, { status: 403 });
