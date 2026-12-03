@@ -230,7 +230,7 @@ export default function AttendanceQrScannerPage() {
   }, [torch, torchAvailable]);
 
   return <main style={{ minHeight: "100dvh", background: camera ? "#050b18" : "#f5f8ff", paddingBottom: camera ? 0 : 24, position: camera ? "fixed" : "relative", inset: camera ? 0 : undefined, zIndex: camera ? 1000 : undefined, overflowY: camera ? "hidden" : "auto" }}>
-    <header style={{ display: camera ? "none" : "flex", position: "sticky", top: 0, zIndex: 20, alignItems: "center", alignItems: "center", justifyContent: "space-between", gap: 12, padding: "12px 16px", background: "#fff", borderBottom: "1px solid #e8edf5" }}>
+    <header style={{ display: camera ? "none" : "flex", position: "sticky", top: 0, zIndex: 20, alignItems: "center", justifyContent: "space-between", gap: 12, padding: "12px 16px", background: "#fff", borderBottom: "1px solid #e8edf5" }}>
       <button className="secondary" onClick={() => { stopCamera(); router.push("/dashboard/presensi"); }}>
         <ArrowLeft size={16}/> Kembali
       </button>
