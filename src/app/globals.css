@@ -727,3 +727,47 @@
     flex:0 0 auto!important;position:relative!important;
   }
 }
+
+
+/* Delifora soft bottom navigation: quiet surfaces, subtle active marker */
+@media(max-width:700px){
+  .skula-bottom-nav,.workspace-mobile-nav{
+    background:rgba(255,255,255,.94)!important;
+    border-top:1px solid rgba(226,232,241,.72)!important;
+    box-shadow:0 -3px 16px rgba(20,42,78,.035)!important;
+    backdrop-filter:blur(18px) saturate(1.15)!important;
+    -webkit-backdrop-filter:blur(18px) saturate(1.15)!important;
+  }
+  .skula-bottom-nav a,.skula-bottom-nav button,
+  .workspace-mobile-nav a{
+    position:relative!important;
+    gap:4px!important;
+    border-radius:10px!important;
+    background:transparent!important;
+    color:#929bad!important;
+    font-weight:500!important;
+    transition:color .18s ease,opacity .18s ease!important;
+  }
+  .skula-bottom-nav a.active,.workspace-mobile-nav a.selected{
+    color:#2878d8!important;
+    background:transparent!important;
+    font-weight:650!important;
+  }
+  .skula-bottom-nav a.active svg,.workspace-mobile-nav a.selected svg{
+    color:#2878d8!important;
+    background:transparent!important;
+    padding:0!important;
+  }
+  .skula-bottom-nav a::after,.skula-bottom-nav button::after,
+  .workspace-mobile-nav a::after{
+    content:"";
+    display:block;
+    width:4px;height:4px;flex:0 0 4px;
+    margin-top:0;
+    border-radius:50%;
+    background:transparent;
+  }
+  .skula-bottom-nav a.active::after,.workspace-mobile-nav a.selected::after{
+    background:#2878d8;
+  }
+}
