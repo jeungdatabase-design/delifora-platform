@@ -540,3 +540,67 @@
 .dashboard-route-enter{animation:dashboardRouteEnter .18s ease-out both}
 @keyframes dashboardRouteEnter{from{opacity:.96}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){.dashboard-route-enter{animation:none!important}}
+
+
+/* Teacher list: mobile-native cards; keyboard-safe bottom-sheet form */
+.teachers-mobile-list{display:none}
+@media(max-width:700px){
+  .workspace-main .students-table-wrap{display:none!important}
+  .workspace-main .teachers-mobile-list{display:grid;gap:10px;margin-top:12px}
+  .workspace-main .teacher-mobile-card{
+    padding:14px;background:#fff;border:1px solid #e8edf5;border-radius:17px;
+    box-shadow:0 5px 16px rgba(16,37,75,.045);
+  }
+  .workspace-main .teacher-mobile-top{display:flex;align-items:center;gap:10px;min-width:0}
+  .workspace-main .teacher-avatar{
+    width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;
+    border-radius:14px;background:#eaf2ff;color:#1769e8;font-size:17px;font-weight:800;
+  }
+  .workspace-main .teacher-mobile-name{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}
+  .workspace-main .teacher-mobile-name b{font-size:14px;color:#17233b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .workspace-main .teacher-mobile-name span,.workspace-main .teacher-mobile-meta{font-size:11px;color:#8490a2}
+  .workspace-main .teacher-mobile-meta{display:flex;flex-wrap:wrap;gap:6px 14px;padding-top:10px;margin-top:11px;border-top:1px solid #f0f2f6}
+  .workspace-main .teacher-mobile-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+  .workspace-main .teacher-mobile-actions button{
+    min-height:42px;display:flex;align-items:center;justify-content:center;gap:6px;
+    border:1px solid #e5eaf2;border-radius:11px;background:#f9fbfe;
+    color:#40516b;font-size:12px;font-weight:700;
+  }
+  .workspace-main .teacher-mobile-actions button:first-child{border-color:#d8e7ff;background:#f1f6ff;color:#1769e8}
+  .teacher-modal-backdrop{
+    display:flex!important;align-items:flex-end!important;justify-content:center!important;
+    padding:0!important;overflow:hidden!important;
+    height:100dvh!important;height:100svh!important;
+  }
+  .teacher-modal{
+    display:flex!important;flex-direction:column!important;
+    width:100%!important;max-width:none!important;
+    height:auto!important;max-height:100dvh!important;max-height:100svh!important;
+    margin:0!important;padding:0!important;overflow:hidden!important;
+    border-radius:22px 22px 0 0!important;
+    padding-bottom:env(safe-area-inset-bottom)!important;
+  }
+  .teacher-modal .student-modal-head{
+    flex:0 0 auto!important;margin:0!important;padding:18px 18px 14px!important;
+    border-bottom:1px solid #eef1f6!important;align-items:center!important;
+  }
+  .teacher-modal .student-modal-head h2{font-size:19px!important}
+  .teacher-modal-scroll{
+    flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;
+    overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important;
+    padding:16px 18px 22px!important;
+  }
+  .teacher-modal .student-form-grid{display:grid!important;grid-template-columns:1fr!important;gap:14px!important}
+  .teacher-modal .student-form-grid label{font-size:12px!important;gap:7px!important}
+  .teacher-modal .student-form-grid input,.teacher-modal .student-form-grid select{
+    min-height:48px!important;padding:12px 13px!important;font-size:16px!important;
+    border-radius:12px!important;scroll-margin:18px!important;
+  }
+  .teacher-modal-footer{
+    flex:0 0 auto!important;display:grid!important;grid-template-columns:.8fr 1.2fr!important;
+    gap:9px!important;padding:12px 18px calc(12px + env(safe-area-inset-bottom))!important;
+    background:#fff!important;border-top:1px solid #eef1f6!important;
+    box-shadow:0 -6px 18px rgba(16,37,75,.05)!important;
+  }
+  .teacher-modal-footer button{min-height:48px!important;justify-content:center!important}
+}
