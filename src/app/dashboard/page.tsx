@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { BookOpen, Building2, GraduationCap, LogOut, School, ShieldCheck, Users, Clock3, Layers3 } from "lucide-react";
+import { BookOpen, Building2, GraduationCap, LogOut, School, ShieldCheck, Users, Clock3, Layers3, CalendarDays } from "lucide-react";
 import { neonAuthClient } from "@/lib/neon-auth/client";
 
 type Entitlement = { code: string; enabled: boolean; type: string; limit: Record<string, unknown> };
@@ -75,6 +75,7 @@ export default function DashboardPage() {
             <Link className="school-module-link" href="/dashboard/akademik"><BookOpen/><b>Akademik</b><small>Tahun ajaran, tingkat kelas, rombel, dan penempatan siswa · Kelola akademik</small></Link>
             <Link className="school-module-link" href="/dashboard/peserta-didik"><GraduationCap/><b>Peserta didik</b><small>Data dan administrasi siswa · Kelola data</small></Link>
             <Link className="school-module-link" href="/dashboard/guru"><Users/><b>Guru & tenaga pendidik</b><small>Data guru, kontak, status kepegawaian · Kelola pendidik</small></Link>
+            <Link className="school-module-link" href="/dashboard/presensi"><CalendarDays/><b>Presensi</b><small>Absensi siswa dan guru · Catat kehadiran</small></Link>
             <div><ShieldCheck/><b>Hak akses</b><small>Keanggotaan terverifikasi</small></div>
           </div>
           <div className="school-module-grid">
