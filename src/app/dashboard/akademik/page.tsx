@@ -21,7 +21,7 @@ export default function AcademicPage(){
  async function addYear(e:FormEvent){e.preventDefault();await post({action:"year",name:yearName,startDate:start,endDate:end});}
  async function addRoom(e:FormEvent){e.preventDefault();await post({action:"classroom",academicYearId:yearForRoom||activeYear?.id||"",gradeLevelId:gradeForRoom,name:roomName,capacity,homeroomTeacherId:teacher});}
  async function assign(e:FormEvent){e.preventDefault();const room=rooms.find(x=>x.id===assignRoom);if(!room)return;await post({action:"enrollment",academicYearId:room.academicYearId,classroomId:room.id,studentId:assignStudent});}
- if(loading)return <main className="center"><section className="login-card">Menyiapkan data akademik...</section></main>;
+ if(loading)return <WorkspaceFrame active="academic"><main className="workspace-loading"><section className="login-card">Menyiapkan data akademik...</section></main></WorkspaceFrame>;
  return <WorkspaceFrame active="academic"><header className="students-top"><button className="secondary" onClick={()=>router.push("/dashboard")}><ArrowLeft size={16}/> Kembali</button><div className="school-brand"><span className="school-logo"><School size={20}/></span><span><b>delifora</b><small>RUANG LEMBAGA</small></span></div></header><section className="students-content">
  <div className="students-title"><div><span className="eyebrow">PENGELOLAAN AKADEMIK</span><h1>Tahun Ajaran dan Kelas</h1><p>{orgName} · Atur tahun ajaran dan pembagian kelas</p></div></div>
  {notice&&<div className="students-notice">{notice}</div>}
