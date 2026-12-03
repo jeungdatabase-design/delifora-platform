@@ -33,7 +33,7 @@ export async function GET() {
              'endsAt', sub.ends_at,
              'daysRemaining', sub.days_remaining
            ) END AS subscription,
-           COALESCE(ent.items, '[]'::json) AS entitlements
+           COALESCE(ent.items::text, '[]')::json AS entitlements
          FROM public.df_memberships m
          JOIN public.df_organizations o ON o.id = m.organization_id
          LEFT JOIN public.df_membership_roles mr ON mr.membership_id = m.id
@@ -71,7 +71,7 @@ export async function GET() {
          WHERE m.user_id = ${userId}::uuid AND m.status = 'active'
          GROUP BY m.id, m.organization_id, o.name, m.status,
            sub.plan_code, sub.plan_name, sub.effective_status,
-           sub.trial_ends_at, sub.ends_at, sub.days_remaining, ent.items
+           sub.trial_ends_at, sub.ends_at, sub.days_remaining, ent.items::text
          ORDER BY o.name`
     ]);
 
