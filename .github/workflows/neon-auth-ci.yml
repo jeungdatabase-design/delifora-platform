@@ -1,0 +1,30 @@
+name: Neon Auth Foundation CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [neon-auth-foundation]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NEON_AUTH_BASE_URL: https://example.neon.tech/delifora/auth
+      NEON_AUTH_COOKIE_SECRET: ci-only-placeholder-secret-at-least-32-characters
+      DATABASE_URL: postgresql://ci:ci@example.neon.tech/delifora?sslmode=require
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm install
+      - name: Type check
+        run: npx tsc --noEmit
+      - name: Build
+        run: npm run build
