@@ -28,11 +28,16 @@ export default function RegisterPage() {
     setBusy(true);
     setNotice("");
     try {
-      await neonAuthClient.signUp.email({
+      const { error: signUpError } = await neonAuthClient.signUp.email({
         name: name.trim(),
         email: email.trim().toLowerCase(),
         password
       });
+      if (signUpError) {
+        setNotice(signUpError.message || "Akun belum berhasil dibuat. Periksa kembali data pendaftaran.");
+        setBusy(false);
+        return;
+      }
 
       const response = await fetch("/api/onboarding/organization", {
         method: "POST",
