@@ -30,6 +30,11 @@ export default function Home() {
   const [adminName, setAdminName] = useState("");
   const [adminEmail, setAdminEmail] = useState("");
   const [creating, setCreating] = useState(false);
+  const [selectedPlanId, setSelectedPlanId] = useState("");
+  const [planPrice, setPlanPrice] = useState("0");
+  const [planTrial, setPlanTrial] = useState("14");
+  const [planActive, setPlanActive] = useState(true);
+  const [savingPlan, setSavingPlan] = useState(false);
 
   async function loadOverview() {
     if (!supabase) return;
@@ -66,6 +71,42 @@ export default function Home() {
     setLoading(false);
     if (error) { setRows([]); setNotice("Belum dapat memuat " + sections.find(item => item.key === nextPage)?.label + ": " + error.message); return; }
     setRows((data ?? []) as Row[]);
+  }
+
+  function choosePlan(plan: Row) {
+    setSelectedPlanId(String(plan.id ?? ""));
+    setPlanPrice(String(plan.price_amount ?? 0));
+    setPlanTrial(String(plan.trial_days ?? 14));
+    setPlanActive(Boolean(plan.is_active));
+  }
+
+  async function savePlan(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!supabase || !selectedPlanId) return;
+    const price = Number(planPrice);
+    const trial = Number(planTrial);
+    if (!Number.isSafeInteger(price) || price < 0 || !Number.isInteger(trial) || trial < 0 || trial > 90) {
+      setNotice("Periksa harga dan durasi trial. Trial maksimal 90 hari."); return;
+    }
+    setSavingPlan(true); setNotice("");
+    const { error } = await supabase.rpc("df_admin_update_plan", {
+      p_plan_id: selectedPlanId, p_price_amount: price, p_trial_days: trial, p_is_active: planActive
+    });
+    setSavingPlan(false);
+    if (error) { setNotice("Paket belum berhasil diperbarui: " + error.message); return; }
+    setNotice("Pengaturan paket berhasil disimpan.");
+    await loadSection("plans");
+  }
+
+  async function toggleFeature(planId: string, featureCode: string, enabled: boolean) {
+    if (!supabase) return;
+    setNotice("");
+    const { error } = await supabase.rpc("df_admin_set_plan_feature", {
+      p_plan_id: planId, p_feature_code: featureCode, p_is_enabled: enabled
+    });
+    if (error) { setNotice("Fitur belum berhasil diubah: " + error.message); return; }
+    setNotice("Fitur paket berhasil diperbarui.");
+    await loadSection("plans");
   }
 
   async function createOrganization(event: React.FormEvent<HTMLFormElement>) {
@@ -115,7 +156,24 @@ export default function Home() {
 
   const title = sections.find(item => item.key === page)?.label ?? "Ringkasan";
   const listColumns = page === "organizations" ? ["name", "status", "created_at"] : page === "subscriptions" ? ["df_organizations", "df_plans", "status", "starts_at", "trial_ends_at", "ends_at"] : page === "plans" ? ["name", "code", "price_amount", "billing_interval", "trial_days", "is_active", "df_plan_features"] : ["action", "entity", "created_at"];
-  return <main className="app-shell"><aside className="sidebar"><div className="brand"><span className="brand-mark small"><Sparkles /></span><span><b>delifora</b><small>PLATFORM CONTROL</small></span></div><nav>{sections.map(item => { const Icon = item.icon; return <button key={item.key} className={page === item.key ? "selected" : ""} onClick={() => void loadSection(item.key)}><Icon/>{item.label}</button>; })}</nav><div className="side-bottom"><ShieldCheck/>Sistem administrasi terproteksi</div></aside><section className="main-area"><header className="topbar"><div><span className="eyebrow">PLATFORM ADMINISTRATION</span><h2>{title}</h2></div><div className="user-area"><span>{profile}</span><button className="logout" onClick={signOut}><LogOut size={16}/> Keluar</button></div></header><div className="content">{page === "overview" ? <><div className="welcome"><div><span className="pill">SUPER ADMIN</span><h1>Selamat datang kembali.</h1><p>Pantau organisasi dan layanan Delifora dari satu tempat.</p></div><div className="welcome-icon"><Sparkles/></div></div><div className="stats"><article><span>Total Sekolah</span><Building2/><strong>{counts.organizations}</strong><small>Organisasi terdaftar</small></article><article><span>Langganan</span><CreditCard/><strong>{counts.subscriptions}</strong><small>Data langganan tercatat</small></article><article><span>Paket</span><Layers3/><strong>{counts.plans}</strong><small>Paket terdaftar</small></article></div><section className="panel"><div className="panel-head"><div><h3>Sekolah & Madrasah Terbaru</h3><p>Organisasi yang tercatat di platform</p></div><button className="secondary" onClick={() => void loadOverview()}><RefreshCw size={14}/> Muat ulang</button></div><DataTable rows={rows} columns={["name","status","created_at"]}/></section></> : <section className="panel"><div className="panel-head"><div><h3>{title}</h3><p>{page === "subscriptions" ? "Paket aktif, masa trial, dan periode langganan setiap lembaga" : page === "plans" ? "Harga dan daftar fitur yang tersedia pada setiap paket" : "Data dari database Delifora"}</p></div><div className="panel-actions">{page === "organizations" && <button className="primary compact" onClick={() => setShowCreate(v => !v)}>{showCreate ? "Tutup formulir" : "+ Tambah lembaga"}</button>}<button className="secondary" onClick={() => void loadSection(page)}><RefreshCw size={14}/> Muat ulang</button></div></div>{page === "organizations" && showCreate && <form className="create-form" onSubmit={createOrganization}><div className="form-heading"><h3>Daftarkan sekolah atau madrasah</h3><p>Administrator akan menerima undangan melalui email jika akun belum terdaftar.</p></div><div className="form-grid"><label>Nama lembaga<input value={schoolName} onChange={e => setSchoolName(e.target.value)} minLength={3} maxLength={140} required placeholder="Contoh: MTs Anwarul Hidayah"/></label><label>Jenis lembaga<select value={schoolType} onChange={e => setSchoolType(e.target.value)}><option value="madrasah">Madrasah</option><option value="school">Sekolah</option><option value="course">Lembaga kursus</option><option value="other">Lainnya</option></select></label><label>Nama administrator<input value={adminName} onChange={e => setAdminName(e.target.value)} minLength={2} maxLength={100} required placeholder="Nama lengkap"/></label><label>Email administrator<input type="email" value={adminEmail} onChange={e => setAdminEmail(e.target.value)} required placeholder="admin@sekolah.id"/></label></div><button className="primary" disabled={creating}>{creating ? "Mendaftarkan lembaga..." : "Daftarkan lembaga"}</button></form>}{loading ? <div className="empty">Memuat data...</div> : <DataTable rows={rows} columns={listColumns}/>}</section>}{notice && <p className="notice">{notice}</p>}<p className="footnote">Modul ini saat ini menyediakan tampilan data. Aksi perubahan data dan alur provisioning sekolah akan diaktifkan setelah kontrak backend diverifikasi.</p></div></section></main>;
+  return <main className="app-shell"><aside className="sidebar"><div className="brand"><span className="brand-mark small"><Sparkles /></span><span><b>delifora</b><small>PLATFORM CONTROL</small></span></div><nav>{sections.map(item => { const Icon = item.icon; return <button key={item.key} className={page === item.key ? "selected" : ""} onClick={() => void loadSection(item.key)}><Icon/>{item.label}</button>; })}</nav><div className="side-bottom"><ShieldCheck/>Sistem administrasi terproteksi</div></aside><section className="main-area"><header className="topbar"><div><span className="eyebrow">PLATFORM ADMINISTRATION</span><h2>{title}</h2></div><div className="user-area"><span>{profile}</span><button className="logout" onClick={signOut}><LogOut size={16}/> Keluar</button></div></header><div className="content">{page === "overview" ? <><div className="welcome"><div><span className="pill">SUPER ADMIN</span><h1>Selamat datang kembali.</h1><p>Pantau organisasi dan layanan Delifora dari satu tempat.</p></div><div className="welcome-icon"><Sparkles/></div></div><div className="stats"><article><span>Total Sekolah</span><Building2/><strong>{counts.organizations}</strong><small>Organisasi terdaftar</small></article><article><span>Langganan</span><CreditCard/><strong>{counts.subscriptions}</strong><small>Data langganan tercatat</small></article><article><span>Paket</span><Layers3/><strong>{counts.plans}</strong><small>Paket terdaftar</small></article></div><section className="panel"><div className="panel-head"><div><h3>Sekolah & Madrasah Terbaru</h3><p>Organisasi yang tercatat di platform</p></div><button className="secondary" onClick={() => void loadOverview()}><RefreshCw size={14}/> Muat ulang</button></div><DataTable rows={rows} columns={["name","status","created_at"]}/></section></> : <section className="panel"><div className="panel-head"><div><h3>{title}</h3><p>{page === "subscriptions" ? "Paket aktif, masa trial, dan periode langganan setiap lembaga" : page === "plans" ? "Harga dan daftar fitur yang tersedia pada setiap paket" : "Data dari database Delifora"}</p></div><div className="panel-actions">{page === "organizations" && <button className="primary compact" onClick={() => setShowCreate(v => !v)}>{showCreate ? "Tutup formulir" : "+ Tambah lembaga"}</button>}<button className="secondary" onClick={() => void loadSection(page)}><RefreshCw size={14}/> Muat ulang</button></div></div>{page === "organizations" && showCreate && <form className="create-form" onSubmit={createOrganization}><div className="form-heading"><h3>Daftarkan sekolah atau madrasah</h3><p>Administrator akan menerima undangan melalui email jika akun belum terdaftar.</p></div><div className="form-grid"><label>Nama lembaga<input value={schoolName} onChange={e => setSchoolName(e.target.value)} minLength={3} maxLength={140} required placeholder="Contoh: MTs Anwarul Hidayah"/></label><label>Jenis lembaga<select value={schoolType} onChange={e => setSchoolType(e.target.value)}><option value="madrasah">Madrasah</option><option value="school">Sekolah</option><option value="course">Lembaga kursus</option><option value="other">Lainnya</option></select></label><label>Nama administrator<input value={adminName} onChange={e => setAdminName(e.target.value)} minLength={2} maxLength={100} required placeholder="Nama lengkap"/></label><label>Email administrator<input type="email" value={adminEmail} onChange={e => setAdminEmail(e.target.value)} required placeholder="admin@sekolah.id"/></label></div><button className="primary" disabled={creating}>{creating ? "Mendaftarkan lembaga..." : "Daftarkan lembaga"}</button></form>}{page === "plans" && !loading && <div className="plan-management">
+  <div className="form-heading"><h3>Pengaturan paket</h3><p>Pilih paket untuk mengubah harga, masa trial, status, dan akses fitur.</p></div>
+  <div className="plan-picker">{rows.map(plan => <button type="button" key={String(plan.id)} className={selectedPlanId === String(plan.id) ? "plan-choice active" : "plan-choice"} onClick={() => choosePlan(plan)}><b>{String(plan.name ?? plan.code)}</b><span>Rp{new Intl.NumberFormat("id-ID").format(Number(plan.price_amount ?? 0))} / bulan</span></button>)}</div>
+  {selectedPlanId && (() => {
+    const selected = rows.find(item => String(item.id) === selectedPlanId);
+    const features = Array.isArray(selected?.df_plan_features) ? selected.df_plan_features as Row[] : [];
+    return <div className="plan-editor">
+      <form className="form-grid" onSubmit={savePlan}>
+        <label>Harga per bulan (Rupiah)<input type="number" min="0" step="1000" value={planPrice} onChange={e => setPlanPrice(e.target.value)} required/></label>
+        <label>Masa trial (hari)<input type="number" min="0" max="90" value={planTrial} onChange={e => setPlanTrial(e.target.value)} required/></label>
+        <label className="inline-check"><input type="checkbox" checked={planActive} onChange={e => setPlanActive(e.target.checked)}/> Paket aktif dan dapat digunakan</label>
+        <div><button className="primary" disabled={savingPlan}>{savingPlan ? "Menyimpan..." : "Simpan pengaturan paket"}</button></div>
+      </form>
+      <div className="feature-editor"><h4>Fitur yang termasuk paket</h4>{features.map(feature => <label key={String(feature.feature_code)} className="feature-row"><span>{String(feature.feature_code).replaceAll(".", " · ").replaceAll("_", " ")}</span><input type="checkbox" checked={Boolean(feature.is_enabled)} onChange={e => void toggleFeature(selectedPlanId, String(feature.feature_code), e.target.checked)}/></label>)}</div>
+    </div>;
+  })()}
+</div>}
+{loading ? <div className="empty">Memuat data...</div> : <DataTable rows={rows} columns={listColumns}/ >}</section>}{notice && <p className="notice">{notice}</p>}<p className="footnote">Modul ini saat ini menyediakan tampilan data. Aksi perubahan data dan alur provisioning sekolah akan diaktifkan setelah kontrak backend diverifikasi.</p></div></section></main>;
 }
 
 const columnLabels: Record<string, string> = {
