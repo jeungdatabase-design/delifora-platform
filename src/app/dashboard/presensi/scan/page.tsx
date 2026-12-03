@@ -5,18 +5,19 @@ import { ArrowLeft, Camera, CameraOff, CheckCircle2, QrCode, Search } from "luci
 import WorkspaceFrame from "@/components/WorkspaceFrame";
 
 type ClassItem = { id: string; name: string; gradeName: string; academicYearId: string };
-type ScanResult = { fullName: string; identity?: string | null; className: string; message: string; at: string };
+type ScanResult = { fullName: string; identity?: string | null; label: string; at: string };
 
 export default function AttendanceQrScannerPage() {
   const router = useRouter();
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
-  const detectorRef = useRef<any>(null);
   const scanningRef = useRef(false);
-  const busyRef = useRef(false);\n  const lastCodeRef = useRef("");
+  const busyRef = useRef(false);
+  const lastCodeRef = useRef("");
   const [org, setOrg] = useState("");
   const [classes, setClasses] = useState<ClassItem[]>([]);
-  const [classroomId, setClassroomId] = useState("");\n  const [personType, setPersonType] = useState<"student" | "teacher">("student");
+  const [classroomId, setClassroomId] = useState("");
+  const [personType, setPersonType] = useState<"student" | "teacher">("student");
   const [date, setDate] = useState(() => {
     const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
   });
@@ -67,7 +68,9 @@ export default function AttendanceQrScannerPage() {
       });
       const data = await r.json();
       if (!r.ok) throw new Error(data.error || "QR tidak dapat diproses.");
-      setResults(old => [{ fullName: data.person.fullName, identity: data.person.studentNumber || data.person.employeeNumber, className: data.className || (data.action + " · Presensi Guru"), message: data.message, at: new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" }) }, ...old].slice(0, 30));
+      const identity = data.person.studentNumber || data.person.employeeNumber || null;
+      const label = personType === "student" ? data.className : "Guru · " + data.action;
+      setResults(old => [{ fullName: data.person.fullName, identity, label, at: new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" }) }, ...old].slice(0, 50));
       setManualToken("");
       setNotice(data.message);
     } catch (e) { setNotice(e instanceof Error ? e.message : "QR tidak dapat diproses."); }
@@ -83,7 +86,6 @@ export default function AttendanceQrScannerPage() {
       const supported = await detectorCtor.getSupportedFormats();
       if (!supported.includes("qr_code")) { setCameraError("Browser belum mendukung pembacaan QR. Gunakan input QR manual."); return; }
       const detector = new detectorCtor({ formats: ["qr_code"] });
-      detectorRef.current = detector;
       const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
       streamRef.current = stream;
       if (videoRef.current) { videoRef.current.srcObject = stream; await videoRef.current.play(); }
@@ -96,8 +98,12 @@ export default function AttendanceQrScannerPage() {
         try {
           const codes = await detector.detect(videoRef.current);
           const value = codes?.[0]?.rawValue;
-          if (value && value !== lastCodeRef.current && !busyRef.current) { lastCodeRef.current = value; await submitToken(value); }\n          if (!value) lastCodeRef.current = "";
-        } catch { /* frame may be unavailable while camera starts */ }
+          if (value && value !== lastCodeRef.current && !busyRef.current) {
+            lastCodeRef.current = value;
+            await submitToken(value);
+          }
+          if (!value) lastCodeRef.current = "";
+        } catch { /* ignore transient camera frame errors */ }
         if (scanningRef.current) requestAnimationFrame(scanFrame);
       };
       requestAnimationFrame(scanFrame);
@@ -110,11 +116,15 @@ export default function AttendanceQrScannerPage() {
   return <WorkspaceFrame active="attendance">
     <header className="students-top"><button className="secondary" onClick={() => { stopCamera(); router.push("/dashboard/presensi"); }}><ArrowLeft size={16}/> Kembali</button><div className="school-brand"><span className="school-logo"><QrCode size={20}/></span><span><b>delifora</b><small>SMART ATTENDANCE</small></span></div></header>
     <section className="students-content">
-      <div className="students-title"><div><span className="eyebrow">PRESENSI DIGITAL</span><h1>Scan QR</h1><p style={{ color: "#718096", marginTop: 5 }}>Scanner Admin untuk presensi siswa dan guru.</p></div></div>
+      <div className="students-title"><div><span className="eyebrow">PRESENSI DIGITAL</span><h1>Scan QR</h1><p style={{ color: "#718096", marginTop: 5 }}>Scanner khusus Admin Sekolah untuk presensi siswa dan guru.</p></div></div>
       <section className="students-panel" style={{ padding: 16, marginBottom: 14 }}>
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginBottom: 12 }}>
+          <button type="button" className={personType === "student" ? "primary" : "secondary"} onClick={() => { setPersonType("student"); setClassroomId(""); }}>Presensi Siswa</button>
+          <button type="button" className={personType === "teacher" ? "primary" : "secondary"} onClick={() => { setPersonType("teacher"); setClassroomId(""); }}>Presensi Guru</button>
+        </div>
         <div className="student-form-grid">
           <label>Tanggal presensi<input type="date" value={date} onChange={e => setDate(e.target.value)} /></label>
-          {personType === "student" && <label>Filter kelas (opsional)<select value={classroomId} onChange={e => setClassroomId(e.target.value)}><option value="">Semua kelas aktif</option>{classes.map(c => <option key={c.id} value={c.id}>{c.gradeName} {c.name}</option>)}</select></label>
+          {personType === "student" && <label>Filter kelas (opsional)<select value={classroomId} onChange={e => setClassroomId(e.target.value)}><option value="">Semua kelas aktif</option>{classes.map(c => <option key={c.id} value={c.id}>{c.gradeName} {c.name}</option>)}</select></label>}
         </div>
       </section>
       <section className="students-panel" style={{ padding: 16, marginBottom: 14 }}>
@@ -132,7 +142,7 @@ export default function AttendanceQrScannerPage() {
       </section>
       <section className="students-panel" style={{ padding: 16 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}><h2 style={{ margin: 0, fontSize: 18 }}>Hasil pemindaian</h2><span className="students-count">{results.length} tercatat</span></div>
-        {!results.length ? <div style={{ padding: 22, textAlign: "center", color: "#718096" }}>Belum ada QR dipindai.</div> : <div style={{ display: "grid", gap: 9 }}>{results.map((r, i) => <article key={r.fullName + r.at + i} style={{ display: "flex", alignItems: "center", gap: 10, padding: 12, border: "1px solid #e6eaf0", borderRadius: 12 }}><CheckCircle2 color="#16834a" size={22}/><div style={{ flex: 1, minWidth: 0 }}><b>{r.fullName}</b><small style={{ display: "block", color: "#718096" }}>{r.identity || (personType === "student" ? "NISN —" : "Nomor pegawai —")} · {r.className}</small></div><span style={{ fontSize: 12, color: "#718096" }}>{r.at}</span></article>)}</div>}
+        {!results.length ? <div style={{ padding: 22, textAlign: "center", color: "#718096" }}>Belum ada QR dipindai.</div> : <div style={{ display: "grid", gap: 9 }}>{results.map((r, i) => <article key={r.fullName + r.at + i} style={{ display: "flex", alignItems: "center", gap: 10, padding: 12, border: "1px solid #e6eaf0", borderRadius: 12 }}><CheckCircle2 color="#16834a" size={22}/><div style={{ flex: 1, minWidth: 0 }}><b>{r.fullName}</b><small style={{ display: "block", color: "#718096" }}>{r.identity || (personType === "student" ? "NISN —" : "Nomor pegawai —")} · {r.label}</small></div><span style={{ fontSize: 12, color: "#718096" }}>{r.at}</span></article>)}</div>}
       </section>
     </section>
   </WorkspaceFrame>;
