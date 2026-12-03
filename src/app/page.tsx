@@ -2,6 +2,7 @@
 
 import { FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { ShieldCheck, Sparkles, LoaderCircle } from "lucide-react";
 import { neonAuthClient } from "@/lib/neon-auth/client";
 
@@ -83,6 +84,7 @@ export default function Home() {
         </button>
       </form>
       {notice ? <p className="notice">{notice}</p> : null}
+      <p className="register-login">Belum punya akun? <Link href="/daftar">Daftar dan buat lembaga</Link></p>
       <p className="footnote">Autentikasi dan sesi dikelola oleh Neon.</p>
     </section>
   </main>;
