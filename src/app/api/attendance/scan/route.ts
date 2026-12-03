@@ -37,6 +37,7 @@ export async function POST(req: NextRequest) {
         VALUES (${org}::uuid,${teacher.teacherId}::uuid,${date}::date,'present',localtime,${uid}::uuid)
         ON CONFLICT (organization_id,teacher_id,attendance_date)
         DO UPDATE SET
+          check_in=COALESCE(public.df_teacher_attendance.check_in,EXCLUDED.check_in),
           check_out=CASE WHEN public.df_teacher_attendance.check_in IS NOT NULL AND public.df_teacher_attendance.check_out IS NULL THEN localtime ELSE public.df_teacher_attendance.check_out END,
           updated_at=now(), marked_by=${uid}::uuid
         WHERE public.df_teacher_attendance.check_out IS NULL
