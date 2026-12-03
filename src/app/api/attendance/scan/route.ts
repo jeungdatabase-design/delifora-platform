@@ -61,7 +61,7 @@ export async function POST(req: NextRequest) {
       JOIN public.df_classrooms c ON c.id=e.classroom_id AND c.is_active=true
       JOIN public.df_grade_levels g ON g.id=c.grade_level_id
       WHERE q.organization_id=${org}::uuid AND q.token_hash=${tokenHash} AND q.revoked_at IS NULL
-        AND s.student_status='active' AND (${classroomId}='' OR e.classroom_id=${classroomId}::uuid)
+        AND s.student_status='active' AND (NULLIF(${classroomId},'') IS NULL OR e.classroom_id=NULLIF(${classroomId},'')::uuid)
       ORDER BY e.created_at DESC NULLS LAST LIMIT 1`;
     const student = scanned[0];
     if (!student) return NextResponse.json({ error: "QR tidak dikenal, sudah diganti, atau siswa tidak terdaftar di kelas aktif." }, { status: 404 });
