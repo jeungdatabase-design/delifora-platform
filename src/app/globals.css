@@ -520,3 +520,23 @@
   .dashboard-route-enter{animation:dashboardRouteEnter .16s ease-out both}
 }
 @media(prefers-reduced-motion:reduce){.dashboard-route-enter{animation:none!important}}
+
+
+/* Consistent page rhythm, stable action placement, and persistent app shell */
+.students-title{display:flex;align-items:flex-start;justify-content:space-between;gap:18px}
+.students-title>div{min-width:0;flex:1}
+.students-title>.primary{flex:0 0 auto;white-space:nowrap;min-height:46px}
+.workspace-loading{min-height:60vh;display:grid;place-items:center;padding:24px}
+.workspace-loading .login-card{width:min(100%,420px);border-radius:20px;box-shadow:0 10px 34px rgba(16,37,75,.07)}
+@media(max-width:700px){
+  .students-title{display:flex;flex-direction:column;align-items:stretch;gap:12px}
+  .students-title>.primary{width:100%;min-height:48px;justify-content:center;order:2}
+  .students-title>div{order:1}
+  .students-title h1{line-height:1.18}
+  .workspace-main,.skula-home{min-height:100dvh}
+  .workspace-loading{min-height:52vh}
+}
+/* Respect reduced-motion and keep route changes calm, never sliding the whole page */
+.dashboard-route-enter{animation:dashboardRouteEnter .18s ease-out both}
+@keyframes dashboardRouteEnter{from{opacity:.96}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.dashboard-route-enter{animation:none!important}}
