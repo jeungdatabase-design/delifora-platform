@@ -7,7 +7,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const clean = (v: unknown) => typeof v === "string" ? v.trim() : "";
-const validDate = (v: string) => /^\\d{4}-\\d{2}-\\d{2}$/.test(v);
+const validDate = (v: string) => /^\d{4}-\d{2}-\d{2}$/.test(v);
 
 export async function POST(req: NextRequest) {
   try {
