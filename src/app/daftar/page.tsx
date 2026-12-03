@@ -59,8 +59,8 @@ export default function RegisterPage() {
     } catch (error) {
       console.error("[registration] request failed", { stage, errorName: error instanceof Error ? error.name : "UnknownError" });
       setNotice(stage === "account_signup"
-        ? "Layanan pembuatan akun belum dapat dihubungi. Periksa koneksi, lalu coba lagi. Jika akun sudah pernah dibuat, silakan masuk."
-        : "Akun mungkin sudah berhasil dibuat, tetapi lembaga belum selesai disiapkan. Silakan masuk dan lanjutkan pembuatan lembaga.");
+        ? "Pendaftaran belum dapat diproses. Periksa koneksi internet, lalu coba lagi. Jika sudah pernah mendaftar, silakan masuk."
+        : "Akun Anda mungkin sudah dibuat, tetapi lembaga belum selesai disiapkan. Silakan masuk dan lanjutkan prosesnya.");
     } finally {
       setBusy(false);
     }
@@ -94,7 +94,7 @@ export default function RegisterPage() {
       </form>
       {notice ? <p className="notice" role="alert">{notice}</p> : null}
       <p className="register-login">Sudah punya akun? <Link href="/">Masuk di sini</Link></p>
-      <p className="footnote">Pendaftar otomatis menjadi pemilik lembaga. Hak administrator platform tetap terpisah.</p>
+
     </section>
   </main>;
 }

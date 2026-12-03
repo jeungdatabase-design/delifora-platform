@@ -34,7 +34,7 @@ export default function Home() {
       router.replace("/dashboard");
       return true;
     }
-    setNotice("Akun sudah masuk, tetapi belum memiliki akses lembaga atau peran platform.");
+    setNotice("Akun berhasil dibuka, tetapi belum terhubung dengan lembaga. Silakan hubungi pengelola.");
     return true;
   }
 
@@ -61,35 +61,35 @@ export default function Home() {
       const sessionResult = await response.json() as SessionInfo & { error?: string; requestId?: string; stage?: string };
       if (!response.ok) {
         setNotice(response.status === 401
-          ? "Login diterima, tetapi sesi belum terbaca. Muat ulang halaman lalu masuk kembali."
-          : `Login diterima, tetapi pemeriksaan sesi gagal pada tahap: ${sessionResult.stage || "tidak diketahui"}. Kode: ${sessionResult.requestId?.slice(0, 8) || "tidak tersedia"}.`);
+          ? "Akun berhasil dibuka, tetapi belum siap digunakan. Silakan muat ulang halaman dan coba masuk kembali."
+          : `Akun berhasil dibuka, tetapi belum dapat disiapkan. Silakan coba lagi beberapa saat.`);
         setSubmitting(false);
         return;
       }
       const info = sessionResult;
       if (info.isPlatformSuperAdmin) router.replace("/platform");
       else if (info.memberships?.length) router.replace("/dashboard");
-      else setNotice("Akun belum memiliki akses. Hubungi administrator platform.");
+      else setNotice("Akun ini belum terhubung dengan lembaga. Silakan hubungi pengelola.");
     } catch (error) {
       console.error("[login] request failed", { stage, errorName: error instanceof Error ? error.name : "UnknownError" });
       setNotice(stage === "auth_sign_in_request"
-        ? "Permintaan login ke layanan autentikasi gagal diproses. Periksa koneksi atau coba lagi beberapa saat."
-        : "Login diterima, tetapi layanan pemeriksaan sesi tidak dapat dihubungi. Silakan coba muat ulang.");
+        ? "Belum dapat masuk. Periksa koneksi internet, lalu coba lagi."
+        : "Akun berhasil dibuka, tetapi halaman belum siap. Silakan muat ulang dan coba lagi.");
     } finally {
       setSubmitting(false);
     }
   }
 
-  if (busy) return <main className="center"><section className="login-card"><div className="brand-mark"><LoaderCircle/></div><p className="muted">Memeriksa sesi Delifora...</p></section></main>;
+  if (busy) return <main className="center"><section className="login-card"><div className="brand-mark"><LoaderCircle/></div><p className="muted">Menyiapkan halaman masuk...</p></section></main>;
 
   return <main className="center">
     <section className="login-card">
       <div className="brand-mark"><Sparkles/></div>
       <p className="eyebrow">DELIFORA PLATFORM</p>
-      <h1>Ruang Kendali</h1>
-      <p className="muted">Masuk untuk mengelola platform atau administrasi lembaga Anda.</p>
+      <h1>Selamat Datang</h1>
+      <p className="muted">Masuk untuk melanjutkan pengelolaan lembaga Anda.</p>
       <form onSubmit={signIn}>
-        <label htmlFor="email">Email administrator</label>
+        <label htmlFor="email">Alamat email</label>
         <input id="email" type="email" autoComplete="username" value={email} onChange={e => setEmail(e.target.value)} placeholder="nama@email.com" required/>
         <label htmlFor="password">Kata sandi</label>
         <input id="password" type="password" autoComplete="current-password" value={password} onChange={e => setPassword(e.target.value)} placeholder="Masukkan kata sandi" required/>
@@ -99,7 +99,7 @@ export default function Home() {
       </form>
       {notice ? <p className="notice">{notice}</p> : null}
       <p className="register-login">Belum punya akun? <Link href="/daftar">Daftar dan buat lembaga</Link></p>
-      <p className="footnote">Autentikasi dan sesi dikelola oleh Neon.</p>
+
     </section>
   </main>;
 }
