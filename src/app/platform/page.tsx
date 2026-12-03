@@ -248,7 +248,7 @@ export default function PlatformPage() {
         </section> : null}
 
         {notice ? <p className="notice" role="status">{notice}</p> : null}
-        <p className="footnote">Setiap perubahan paket dan layanan tercatat dan hanya dapat dilakukan oleh pengelola utama.</p>
+
       </div>
     </section>
   </main>;
