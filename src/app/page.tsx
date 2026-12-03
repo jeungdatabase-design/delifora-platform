@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { supabase, isSupabaseConfigured } from "@/lib/supabase";
 import { Activity, Building2, CreditCard, LayoutDashboard, LogOut, ShieldCheck, Sparkles, Layers3, RefreshCw } from "lucide-react";
 
@@ -16,6 +17,7 @@ const sections: { key: PageKey; label: string; table: string; icon: typeof Layou
 const pretty = (value: unknown) => value == null ? "—" : typeof value === "object" ? JSON.stringify(value) : String(value);
 
 export default function Home() {
+  const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [profile, setProfile] = useState("");
@@ -128,7 +130,18 @@ export default function Home() {
     const { data } = await supabase.auth.getUser();
     if (!data.user) { setProfile(""); return; }
     const { data: admin, error } = await supabase.from("df_platform_admins").select("user_id,role").eq("user_id", data.user.id).eq("role", "super_admin").maybeSingle();
-    if (error || !admin) { await supabase.auth.signOut(); setProfile(""); setNotice("Akun ini belum memiliki akses Super Admin."); return; }
+    if (error) { setProfile(""); setNotice("Hak akses akun belum dapat diverifikasi."); return; }
+    if (!admin) {
+      const { data: memberships, error: membershipError } = await supabase.from("df_memberships").select("id,status").eq("user_id", data.user.id);
+      if (!membershipError && memberships?.some(item => item.status === "active")) {
+        router.replace("/school"); return;
+      }
+      await supabase.auth.signOut(); setProfile("");
+      setNotice(!membershipError && memberships?.some(item => item.status === "invited")
+        ? "Undangan lembaga Anda belum diaktifkan. Buka tautan undangan dari email untuk menyelesaikan pendaftaran."
+        : "Akun ini belum memiliki akses ke ruang administrasi.");
+      return;
+    }
     setProfile(data.user.email ?? "Super Admin");
     await loadOverview();
   }
@@ -152,7 +165,7 @@ export default function Home() {
 
   if (!isSupabaseConfigured) return <main className="center"><section className="login-card"><div className="brand-mark"><Sparkles /></div><p className="eyebrow">DELIFORA PLATFORM</p><h1>Konfigurasi belum lengkap</h1><p className="muted">Tambahkan NEXT_PUBLIC_SUPABASE_URL dan NEXT_PUBLIC_SUPABASE_ANON_KEY pada Environment Variables Vercel atau file .env.local.</p></section></main>;
 
-  if (!profile) return <main className="center"><section className="login-card"><div className="brand-mark"><ShieldCheck /></div><p className="eyebrow">DELIFORA PLATFORM</p><h1>Ruang Kendali</h1><p className="muted">Masuk menggunakan akun Super Admin untuk mengelola sekolah dan madrasah.</p><form onSubmit={signIn}><label>Email administrator</label><input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="Email administrator" required/><label>Kata sandi</label><input type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="Masukkan kata sandi" required/><button className="primary full" disabled={loading}>{loading ? "Memeriksa akun..." : "Masuk ke ruang kendali"}</button></form>{notice && <p className="notice">{notice}</p>}<p className="footnote">Akses terbatas untuk administrator platform.</p></section></main>;
+  if (!profile) return <main className="center"><section className="login-card"><div className="brand-mark"><ShieldCheck /></div><p className="eyebrow">DELIFORA PLATFORM</p><h1>Ruang Kendali</h1><p className="muted">Masuk sebagai Super Admin atau administrator lembaga menggunakan akun yang terdaftar.</p><form onSubmit={signIn}><label>Email administrator</label><input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="Email administrator" required/><label>Kata sandi</label><input type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="Masukkan kata sandi" required/><button className="primary full" disabled={loading}>{loading ? "Memeriksa akun..." : "Masuk ke ruang kendali"}</button></form>{notice && <p className="notice">{notice}</p>}<p className="footnote">Akses terbatas untuk administrator platform.</p></section></main>;
 
   const title = sections.find(item => item.key === page)?.label ?? "Ringkasan";
   const listColumns = page === "organizations" ? ["name", "status", "created_at"] : page === "subscriptions" ? ["df_organizations", "df_plans", "status", "starts_at", "trial_ends_at", "ends_at"] : page === "plans" ? ["name", "code", "price_amount", "billing_interval", "trial_days", "is_active", "df_plan_features"] : ["action", "entity", "created_at"];
