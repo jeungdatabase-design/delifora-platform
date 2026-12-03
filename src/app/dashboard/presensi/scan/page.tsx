@@ -134,7 +134,7 @@ export default function AttendanceQrScannerPage() {
       busyRef.current = false;
       setBusy(false);
     }
-  }, [org, date, feedback]);
+  }, [org, feedback]);
 
   const startCamera = useCallback(async () => {
     setCameraError("");
