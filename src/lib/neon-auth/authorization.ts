@@ -3,24 +3,19 @@ import "server-only";
 import { db } from "@/lib/neon-auth/database";
 import { requireNeonUser } from "@/lib/neon-auth/server";
 
-export async function getLegacyUserId() {
+/**
+ * Delifora uses the Neon Auth UUID as the canonical platform user ID.
+ * No legacy identity mapping or Supabase user ID is involved.
+ */
+export async function getPlatformUser() {
   const user = await requireNeonUser();
-  const rows = await db`
-    SELECT private.df_legacy_user_id(${user.id}::uuid) AS legacy_user_id
-  `;
-  const legacyUserId = rows[0]?.legacy_user_id as string | null | undefined;
-
-  if (!legacyUserId) {
-    throw new Error("Akun belum ditautkan ke identitas Delifora. Hubungi administrator platform.");
-  }
-
-  return { user, legacyUserId };
+  return { user, platformUserId: user.id };
 }
 
 export async function requireOrganizationMembership(organizationId: string) {
   if (!organizationId) throw new Error("Lembaga tidak valid.");
 
-  const { user, legacyUserId } = await getLegacyUserId();
+  const { user, platformUserId } = await getPlatformUser();
   const rows = await db`
     SELECT private.df_is_org_member(
       ${user.id}::uuid,
@@ -32,7 +27,7 @@ export async function requireOrganizationMembership(organizationId: string) {
     throw new Error("Anda tidak memiliki keanggotaan aktif pada lembaga ini.");
   }
 
-  return { user, legacyUserId, organizationId };
+  return { user, platformUserId, organizationId };
 }
 
 export async function requireOrganizationPermission(
@@ -43,7 +38,7 @@ export async function requireOrganizationPermission(
     throw new Error("Permintaan akses tidak valid.");
   }
 
-  const { user, legacyUserId } = await getLegacyUserId();
+  const { user, platformUserId } = await getPlatformUser();
   const rows = await db`
     SELECT private.df_has_org_permission(
       ${user.id}::uuid,
@@ -56,11 +51,11 @@ export async function requireOrganizationPermission(
     throw new Error("Anda tidak memiliki izin untuk melakukan tindakan ini.");
   }
 
-  return { user, legacyUserId, organizationId, permissionCode };
+  return { user, platformUserId, organizationId, permissionCode };
 }
 
 export async function requirePlatformSuperAdmin() {
-  const { user, legacyUserId } = await getLegacyUserId();
+  const { user, platformUserId } = await getPlatformUser();
   const rows = await db`
     SELECT private.df_is_platform_super_admin(${user.id}::uuid) AS allowed
   `;
@@ -69,5 +64,5 @@ export async function requirePlatformSuperAdmin() {
     throw new Error("Akses khusus administrator platform diperlukan.");
   }
 
-  return { user, legacyUserId };
+  return { user, platformUserId };
 }
