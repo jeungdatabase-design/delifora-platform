@@ -42,6 +42,7 @@ export async function POST(req: NextRequest) {
     if (teacher && student) return NextResponse.json({ error: "QR terhubung ke lebih dari satu identitas. Hubungi admin." }, { status: 409 });
     if (!teacher && !student) return NextResponse.json({ error: "QR tidak dikenal, sudah diganti, atau identitas tidak aktif." }, { status: 404 });
 
+    if (teacher) {
       const saved = await db`INSERT INTO public.df_teacher_attendance
         (organization_id,teacher_id,attendance_date,status,check_in,marked_by)
         VALUES (${org}::uuid,${teacher.teacherId}::uuid,${date}::date,'present',localtime,${uid}::uuid)
