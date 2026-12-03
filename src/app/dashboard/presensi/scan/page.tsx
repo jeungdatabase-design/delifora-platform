@@ -144,7 +144,7 @@ export default function AttendanceQrScannerPage() {
         fullName: data.person.fullName, identity, label, at, personType
       }, ...old].slice(0, 40));
       setManualToken("");
-      setNotice(data.message || "Presensi berhasil disimpan.");
+      setNotice(data.message || "Absensi berhasil disimpan.");
       setNoticeKind("success");
       feedback();
     } catch (e) {
@@ -236,13 +236,13 @@ export default function AttendanceQrScannerPage() {
       </button>
       <div className="school-brand">
         <span className="school-logo"><QrCode size={20}/></span>
-        <span><b>delifora</b><small>SMART ATTENDANCE</small></span>
+        <span><b>delifora</b><small>ABSENSI DIGITAL</small></span>
       </div>
     </header>
 
     <section className="students-content" style={{ width: "100%", maxWidth: 900, margin: "0 auto", padding: "14px 14px 28px" }}>
       <div style={{ marginBottom: 12 }}>
-        <span className="eyebrow">PRESENSI DIGITAL</span>
+        <span className="eyebrow">ABSENSI DIGITAL</span>
         <h1 style={{ color: "#071b4a", fontSize: 23, margin: "4px 0" }}>Scan Kehadiran</h1>
         <p style={{ color: "#71809b", fontSize: 12, margin: 0 }}>Arahkan QR identitas ke bingkai pemindai.</p>
       </div>
@@ -251,16 +251,16 @@ export default function AttendanceQrScannerPage() {
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 9 }}>
           <button type="button" onClick={() => { setPersonType("student"); setClassroomId(""); setNotice(""); }}
             style={{ ...control, border: personType === "student" ? "2px solid #1677ff" : "1px solid #e5eaf2", background: personType === "student" ? "#edf5ff" : "#fff", color: personType === "student" ? "#1264d8" : "#66748a", fontWeight: 750, display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
-            <GraduationCap size={18}/> Presensi Siswa
+            <GraduationCap size={18}/> Absensi Siswa
           </button>
           <button type="button" onClick={() => { setPersonType("teacher"); setClassroomId(""); setNotice(""); }}
             style={{ ...control, border: personType === "teacher" ? "2px solid #1677ff" : "1px solid #e5eaf2", background: personType === "teacher" ? "#edf5ff" : "#fff", color: personType === "teacher" ? "#1264d8" : "#66748a", fontWeight: 750, display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
-            <Users size={18}/> Presensi Guru
+            <Users size={18}/> Absensi Guru
           </button>
         </div>
         <div style={{ display: "grid", gridTemplateColumns: personType === "student" ? "1fr 1fr" : "1fr", gap: 10, marginTop: 13 }}>
           <label style={{ display: "grid", gap: 6, color: "#64748b", fontSize: 11, fontWeight: 700 }}>
-            TANGGAL PRESENSI
+            TANGGAL ABSENSI
             <input type="date" value={date} onChange={e => setDate(e.target.value)} style={control}/>
           </label>
           {personType === "student" && <label style={{ display: "grid", gap: 6, color: "#64748b", fontSize: 11, fontWeight: 700 }}>
