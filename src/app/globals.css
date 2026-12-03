@@ -604,3 +604,29 @@
   }
   .teacher-modal-footer button{min-height:48px!important;justify-content:center!important}
 }
+
+
+/* Prevent background page from following finger scroll while teacher sheet is open */
+@media(max-width:700px){
+  .teacher-modal-backdrop{
+    position:fixed!important;inset:0!important;
+    overflow:hidden!important;overscroll-behavior:none!important;
+    touch-action:none!important;
+  }
+  .teacher-modal{
+    height:100dvh!important;max-height:100dvh!important;
+    overflow:hidden!important;overscroll-behavior:none!important;
+    touch-action:pan-y!important;
+  }
+  .teacher-modal-scroll{
+    min-height:0!important;max-height:none!important;
+    overflow-y:auto!important;overflow-x:hidden!important;
+    overscroll-behavior-y:contain!important;
+    -webkit-overflow-scrolling:touch!important;
+    touch-action:pan-y!important;
+    scroll-padding-top:20px!important;scroll-padding-bottom:32px!important;
+  }
+  .teacher-modal-scroll input:focus,.teacher-modal-scroll select:focus{
+    scroll-margin-block:24px 40px!important;
+  }
+}
