@@ -5,6 +5,7 @@ import { ArrowLeft, Plus, Search, Pencil, Trash2, Users, X, LoaderCircle, School
 import { neonAuthClient } from "@/lib/neon-auth/client";
 
 type Org={organization_id:string;organization_name:string;roles?:{code:string;name:string}[]};
+import WorkspaceFrame from "@/components/WorkspaceFrame";
 type Student={id:string;studentNumber:string|null;nationalStudentNumber:string|null;fullName:string;gender:string|null;birthPlace:string|null;birthDate:string|null;address:string|null;phone:string|null;studentStatus:string};
 const blank={studentNumber:"",nationalStudentNumber:"",fullName:"",gender:"",birthPlace:"",birthDate:"",address:"",phone:"",studentStatus:"active"};
 export default function StudentsPage(){
@@ -20,7 +21,7 @@ export default function StudentsPage(){
  async function submit(e:FormEvent){e.preventDefault();if(!orgId)return;setSaving(true);setNotice("");try{const r=await fetch("/api/students",{method:editing?"PATCH":"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...form,organizationId:orgId,id:editing||undefined})});const d=await r.json();if(!r.ok)throw new Error(d.error||"Gagal menyimpan");setOpen(false);setForm(blank);setEditing("");await load(orgId,query);setNotice(d.message||"Tersimpan.");}catch(e){setNotice(e instanceof Error?e.message:"Gagal menyimpan data");}finally{setSaving(false);}}
  async function remove(s:Student){if(!confirm("Hapus data "+s.fullName+"?"))return;try{const r=await fetch("/api/students?organizationId="+encodeURIComponent(orgId)+"&id="+encodeURIComponent(s.id),{method:"DELETE"});const d=await r.json();if(!r.ok)throw new Error(d.error);await load();setNotice(d.message);}catch(e){setNotice(e instanceof Error?e.message:"Data gagal dihapus");}}
  async function signOut(){await neonAuthClient.signOut();router.replace("/");}
- return <main className="students-shell"><header className="students-top"><button className="secondary" onClick={()=>router.push("/dashboard")}><ArrowLeft size={16}/> Kembali</button><div className="school-brand"><span className="school-logo"><School size={20}/></span><span><b>delifora</b><small>RUANG LEMBAGA</small></span></div><button className="school-logout" onClick={signOut}>Keluar</button></header>
+ return <WorkspaceFrame active="students"><header className="students-top"><button className="secondary" onClick={()=>router.push("/dashboard")}><ArrowLeft size={16}/> Kembali</button><div className="school-brand"><span className="school-logo"><School size={20}/></span><span><b>delifora</b><small>RUANG LEMBAGA</small></span></div><button className="school-logout" onClick={signOut}>Keluar</button></header>
  <section className="students-content"><div className="students-title"><div><span className="eyebrow">DATA LEMBAGA</span><h1>Peserta Didik</h1><p>{org?.organization_name||"Pilih lembaga"} · Kelola data siswa</p></div><button className="primary compact" onClick={startNew}><Plus size={16}/> Tambah siswa</button></div>
  {orgs.length>1&&<select className="students-org" value={orgId} onChange={e=>setOrgId(e.target.value)}>{orgs.map(o=><option key={o.organization_id} value={o.organization_id}>{o.organization_name}</option>)}</select>}
  <div className="students-toolbar"><div className="students-search"><Search size={17}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Cari nama atau NIS..."/></div><span>{students.length} peserta didik</span></div>
@@ -38,5 +39,5 @@ export default function StudentsPage(){
  <label>Status<select value={form.studentStatus} onChange={e=>setForm({...form,studentStatus:e.target.value})}><option value="active">Aktif</option><option value="inactive">Nonaktif</option><option value="graduated">Lulus</option><option value="transferred">Pindah</option></select></label>
  <label className="student-wide">Alamat<input value={form.address} onChange={e=>setForm({...form,address:e.target.value})} placeholder="Alamat tempat tinggal"/></label>
  </div>{notice&&<p className="students-notice">{notice}</p>}<div className="student-modal-actions"><button type="button" className="secondary" onClick={()=>setOpen(false)}>Batal</button><button className="primary compact" disabled={saving}>{saving?<><LoaderCircle size={15}/> Menyimpan...</>:editing?"Simpan perubahan":"Simpan data"}</button></div></form></section></div>}
- </main>;
+ </WorkspaceFrame>;
 }
