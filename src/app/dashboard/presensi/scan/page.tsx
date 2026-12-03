@@ -176,7 +176,8 @@ export default function AttendanceQrScannerPage() {
       await videoRef.current.play();
       const track = stream.getVideoTracks()[0];
       const capabilities = track?.getCapabilities?.() as any;
-      setTorchAvailable(Boolean(capabilities?.torch));
+      // Some Android browsers omit torch from getCapabilities even when flash control works.
+      setTorchAvailable(Boolean(track));
       setCamera(true);
       scanningRef.current = true;
       lastCodeRef.current = "";
@@ -206,13 +207,19 @@ export default function AttendanceQrScannerPage() {
 
   const toggleTorch = useCallback(async () => {
     const track = streamRef.current?.getVideoTracks()[0];
-    if (!track || !torchAvailable) return;
+    if (!track) return;
     try {
       const next = !torch;
-      await track.applyConstraints({ advanced: [{ torch: next } as any] } as MediaTrackConstraints);
+      try {
+        await track.applyConstraints({ advanced: [{ torch: next } as any] } as MediaTrackConstraints);
+      } catch {
+        // Fallback for browsers that accept torch as a direct constraint.
+        await track.applyConstraints({ torch: next } as MediaTrackConstraints);
+      }
       setTorch(next);
     } catch {
-      setCameraError("Senter tidak dapat diaktifkan pada kamera ini.");
+      setTorch(false);
+      setCameraError("Browser atau kamera ini tidak mengizinkan kontrol flash. Coba buka Delifora melalui Chrome dan izinkan akses kamera.");
     }
   }, [torch, torchAvailable]);
 
@@ -260,7 +267,7 @@ export default function AttendanceQrScannerPage() {
     </div>
 
     <div style={{ position: "absolute", left: 0, right: 0, bottom: "12%", display: "flex", justifyContent: "space-between", alignItems: "center", padding: "0 9%", zIndex: 3 }}>
-      <button type="button" aria-label="Senter" onClick={() => void toggleTorch()} disabled={!torchAvailable} style={{ width: 68, height: 68, borderRadius: "50%", border: 0, background: "#fff", color: torch ? "#1677ff" : "#1474b8", display: "grid", placeItems: "center", opacity: torchAvailable ? 1 : .85 }}>
+      <button type="button" aria-label="Senter" onClick={() => void toggleTorch()} disabled={!camera} style={{ width: 68, height: 68, borderRadius: "50%", border: 0, background: "#fff", color: torch ? "#1677ff" : "#1474b8", display: "grid", placeItems: "center", opacity: camera ? 1 : .5 }}>
         <Flashlight size={28} fill={torch ? "currentColor" : "none"}/>
       </button>
       <button type="button" aria-label="Pilih gambar QR" onClick={() => galleryRef.current?.click()} style={{ width: 68, height: 68, borderRadius: "50%", border: 0, background: "#fff", color: "#1474b8", display: "grid", placeItems: "center" }}>
