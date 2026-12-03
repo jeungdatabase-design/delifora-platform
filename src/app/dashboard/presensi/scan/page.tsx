@@ -33,10 +33,6 @@ export default function AttendanceQrScannerPage() {
   const lastCodeRef = useRef("");
   const frameRef = useRef<number | null>(null);
   const [org, setOrg] = useState("");
-  const [date, setDate] = useState(() => {
-    const d = new Date();
-    return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-  });
   const [camera, setCamera] = useState(false);
   const [torch, setTorch] = useState(false);
   const [torchAvailable, setTorchAvailable] = useState(false);
@@ -62,7 +58,7 @@ export default function AttendanceQrScannerPage() {
       }
     })();
     return () => { live = false; };
-  }, [router, date]);
+  }, [router]);
 
   const stopCamera = useCallback(() => {
     scanningRef.current = false;
@@ -115,7 +111,6 @@ export default function AttendanceQrScannerPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           organizationId: org,
-          date,
           token: token.trim()
         })
       });
@@ -231,12 +226,7 @@ export default function AttendanceQrScannerPage() {
         <p style={{ color: "#71809b", fontSize: 12, margin: 0 }}>Arahkan QR identitas ke bingkai pemindai.</p>
       </div>
 
-      <section style={{ ...panel, marginBottom: 14 }}>
-        <label style={{ display: "grid", gap: 6, color: "#64748b", fontSize: 11, fontWeight: 700 }}>
-          TANGGAL ABSENSI
-          <input type="date" value={date} onChange={e => setDate(e.target.value)} style={control}/>
-        </label>
-      </section>
+
 
       <section style={camera ? { ...panel, position: "fixed", inset: 0, zIndex: 1001, border: 0, borderRadius: 0, padding: 0, margin: 0, boxShadow: "none", background: "#050b18", display: "flex", flexDirection: "column", color: "#fff" } : { ...panel, padding: 12, marginBottom: 14 }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, padding: camera ? "max(18px, env(safe-area-inset-top)) 16px 14px" : "4px 4px 12px" }}>
