@@ -48,3 +48,20 @@ export async function getOrganizationLimit(
   const value = item?.limit_value?.value;
   return typeof value === "number" && Number.isFinite(value) ? value : null;
 }
+
+/**
+ * Call after reading the current usage from the relevant tenant-scoped table.
+ * The caller must perform the count and the write in a transaction/atomic
+ * database operation to prevent concurrent requests exceeding the quota.
+ */
+export function assertWithinLimit(limit: number | null, currentUsage: number) {
+  if (limit === null) {
+    throw new Error("Batas penggunaan untuk paket ini tidak tersedia.");
+  }
+  if (!Number.isFinite(currentUsage) || currentUsage < 0) {
+    throw new Error("Data penggunaan tidak valid.");
+  }
+  if (currentUsage >= limit) {
+    throw new Error("Batas paket telah tercapai. Silakan tingkatkan paket atau hapus data yang tidak diperlukan.");
+  }
+}
