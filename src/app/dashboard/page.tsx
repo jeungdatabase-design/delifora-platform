@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { BookOpen, GraduationCap, Users, CalendarDays, Home, Settings, LogOut, School, ChevronRight, Clock3 } from "lucide-react";
+import { BookOpen, GraduationCap, Users, CalendarDays, Home, LogOut, School, ChevronRight, Clock3 } from "lucide-react";
 import { neonAuthClient } from "@/lib/neon-auth/client";
 
 type Subscription = { planCode: string; planName: string; status: string; trialEndsAt: string | null; endsAt: string | null; daysRemaining: number | null };
@@ -60,6 +60,6 @@ export default function DashboardPage() {
         <section className="skula-plan-card"><div className="skula-plan-icon"><Clock3 size={21}/></div><div className="skula-plan-copy"><small>PAKET LEMBAGA</small><b>{subscription?.planName || "Paket belum tersedia"}</b><span>{subscription?.status === "trial" ? "Masa coba sampai "+formatDate(subscription.trialEndsAt) : subscription?.status === "active" ? "Aktif sampai "+formatDate(subscription.endsAt) : "Lihat informasi paket lembaga"}</span></div>{subscription?.status === "trial" && <span className="skula-days">{subscription.daysRemaining ?? 0} hari lagi</span>}</section>
       </> : <section className="skula-empty"><div className="skula-empty-icon"><School size={30}/></div><h2>Lembaga belum tersedia</h2><p>Akun ini belum terhubung dengan lembaga. Silakan hubungi pengelola untuk mendapatkan akses.</p></section>}
     </div>
-    <nav className="skula-bottom-nav" aria-label="Navigasi utama"><Link className="active" href="/dashboard"><Home size={21}/><span>Beranda</span></Link><Link href="/dashboard/presensi"><CalendarDays size={21}/><span>Kehadiran</span></Link><Link href="/dashboard/akademik"><BookOpen size={21}/><span>Akademik</span></Link><button onClick={signOut}><Settings size={21}/><span>Akun</span></button></nav>
+    <nav className="skula-bottom-nav" aria-label="Navigasi utama"><Link className="active" href="/dashboard"><Home size={21}/><span>Beranda</span></Link><Link href="/dashboard/akademik"><BookOpen size={21}/><span>Akademik</span></Link><Link href="/dashboard/peserta-didik"><GraduationCap size={21}/><span>Siswa</span></Link><Link href="/dashboard/guru"><Users size={21}/><span>Guru</span></Link><Link href="/dashboard/presensi"><CalendarDays size={21}/><span>Presensi</span></Link></nav>
   </main>;
 }
