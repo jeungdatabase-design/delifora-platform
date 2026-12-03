@@ -13,10 +13,9 @@ const sections = [
 export default function DataIndukPage() {
   return <WorkspaceFrame active="data">
     <main className="students-content" style={{ maxWidth: 980, paddingTop: 20 }}>
-      <div style={{ marginBottom: 14 }}>
+      <div style={{ marginBottom: 18 }}>
         <span className="eyebrow">PUSAT DATA LEMBAGA</span>
         <h1 style={{ color: "#071b4a", fontSize: 28, margin: "7px 0" }}>Data Induk</h1>
-        <p style={{ color: "#71809b", fontSize: 14, margin: 0, lineHeight: 1.65 }}>Semua data dasar lembaga dikelola dari satu tempat. Pilih bagian yang ingin Anda kelola.</p>
       </div>
       <section style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,280px),1fr))", gap: 10 }}>
         {sections.map(section => { const Icon = section.icon; return <Link key={section.href} href={section.href} style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 12, minHeight: 0, padding: 14, border: "1px solid #e8edf5", borderRadius: 20, background: "#fff", boxShadow: "0 8px 30px rgba(7,27,74,.045)", textDecoration: "none", color: "inherit" }}>
