@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   ArrowLeft, Camera, CameraOff, CheckCircle2, Flashlight, FlashlightOff,
-  QrCode, Search, Volume2, VolumeX
+  QrCode, Search, Volume2, VolumeX, ImagePlus
 } from "lucide-react";
 
 type ScanResult = {
@@ -27,6 +27,7 @@ const control: React.CSSProperties = {
 export default function AttendanceQrScannerPage() {
   const router = useRouter();
   const videoRef = useRef<HTMLVideoElement>(null);
+  const galleryRef = useRef<HTMLInputElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const scanningRef = useRef(false);
   const busyRef = useRef(false);
@@ -208,122 +209,60 @@ export default function AttendanceQrScannerPage() {
     }
   }, [torch, torchAvailable]);
 
-  return <main style={{ minHeight: "100dvh", background: camera ? "#050b18" : "#f5f8ff", paddingBottom: camera ? 0 : 24, position: camera ? "fixed" : "relative", inset: camera ? 0 : undefined, zIndex: camera ? 1000 : undefined, overflowY: camera ? "hidden" : "auto" }}>
-    <header style={{ display: camera ? "none" : "flex", position: "sticky", top: 0, zIndex: 20, alignItems: "center", justifyContent: "space-between", gap: 12, padding: "12px 16px", background: "#fff", borderBottom: "1px solid #e8edf5" }}>
-      <button className="secondary" onClick={() => { stopCamera(); router.push("/dashboard/presensi"); }}>
-        <ArrowLeft size={16}/> Kembali
-      </button>
-      <div className="school-brand">
-        <span className="school-logo"><QrCode size={20}/></span>
-        <span><b>delifora</b><small>RUANG LEMBAGA</small></span>
-      </div>
+  useEffect(() => {
+    if (org) void startCamera();
+  }, [org, startCamera]);
+
+  const scanGalleryImage = useCallback(async (file?: File) => {
+    if (!file) return;
+    try {
+      const Detector = (window as any).BarcodeDetector;
+      if (!Detector) throw new Error("Pemindai gambar tidak didukung browser ini.");
+      const detector = new Detector({ formats: ["qr_code"] });
+      const bitmap = await createImageBitmap(file);
+      const codes = await detector.detect(bitmap);
+      bitmap.close();
+      const token = codes?.[0]?.rawValue;
+      if (!token) throw new Error("QR tidak ditemukan pada gambar.");
+      await submitToken(token);
+    } catch (e) {
+      setNotice(e instanceof Error ? e.message : "Gambar tidak dapat dipindai.");
+      setNoticeKind("error");
+    }
+  }, [submitToken]);
+
+  return <main style={{ position: "fixed", inset: 0, zIndex: 1000, overflow: "hidden", background: "#07182b", color: "#fff" }}>
+    <video ref={videoRef} muted playsInline autoPlay style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }}/>
+    <div style={{ position: "absolute", inset: 0, background: "rgba(3,13,29,.42)" }}/>
+    <header style={{ position: "absolute", top: 0, left: 0, right: 0, padding: "max(22px, env(safe-area-inset-top)) 22px 12px", display: "grid", gridTemplateColumns: "42px 1fr 42px", alignItems: "center", zIndex: 2 }}>
+      <button type="button" aria-label="Kembali" onClick={() => { stopCamera(); router.push("/dashboard/presensi"); }} style={{ width: 42, height: 42, border: 0, background: "transparent", color: "#fff", display: "grid", placeItems: "center" }}><ArrowLeft size={29}/></button>
+      <b style={{ textAlign: "center", fontSize: 21, letterSpacing: ".5px" }}>SCAN ABSENSI</b>
+      <span/>
     </header>
 
-    <section className="students-content" style={{ width: "100%", maxWidth: 900, margin: "0 auto", padding: "14px 14px 28px" }}>
-      <div style={{ marginBottom: 12 }}>
-        <span className="eyebrow">SCAN QR</span>
-        <h1 style={{ color: "#071b4a", fontSize: 23, margin: "4px 0" }}>Scan Kehadiran</h1>
-        <p style={{ color: "#71809b", fontSize: 12, margin: 0 }}>Arahkan QR identitas ke bingkai pemindai.</p>
-      </div>
+    <div style={{ position: "absolute", top: "15%", left: 20, right: 20, textAlign: "center", zIndex: 2, fontSize: 15, fontWeight: 500, textShadow: "0 1px 5px #000" }}>
+      Arahkan kode QR untuk mencatat kehadiran.
+    </div>
 
+    <div style={{ position: "absolute", left: "50%", top: "48%", transform: "translate(-50%,-50%)", width: "min(70vw, 440px)", aspectRatio: "1", zIndex: 2, pointerEvents: "none" }}>
+      <div style={{ position: "absolute", inset: 0, border: "1px solid rgba(255,255,255,.25)", boxShadow: "0 0 0 999px rgba(2,12,28,.12)" }}/>
+      <i style={{ position: "absolute", left: -2, top: -2, width: 72, height: 72, borderTop: "7px solid white", borderLeft: "7px solid white" }}/>
+      <i style={{ position: "absolute", right: -2, top: -2, width: 72, height: 72, borderTop: "7px solid white", borderRight: "7px solid white" }}/>
+      <i style={{ position: "absolute", left: -2, bottom: -2, width: 72, height: 72, borderBottom: "7px solid white", borderLeft: "7px solid white" }}/>
+      <i style={{ position: "absolute", right: -2, bottom: -2, width: 72, height: 72, borderBottom: "7px solid white", borderRight: "7px solid white" }}/>
+    </div>
 
+    <div style={{ position: "absolute", left: 0, right: 0, bottom: "12%", display: "flex", justifyContent: "space-between", alignItems: "center", padding: "0 9%", zIndex: 3 }}>
+      <button type="button" aria-label="Senter" onClick={() => void toggleTorch()} disabled={!torchAvailable} style={{ width: 68, height: 68, borderRadius: "50%", border: 0, background: "#fff", color: torch ? "#1677ff" : "#1474b8", display: "grid", placeItems: "center", opacity: torchAvailable ? 1 : .85 }}>
+        <Flashlight size={28} fill={torch ? "currentColor" : "none"}/>
+      </button>
+      <button type="button" aria-label="Pilih gambar QR" onClick={() => galleryRef.current?.click()} style={{ width: 68, height: 68, borderRadius: "50%", border: 0, background: "#fff", color: "#1474b8", display: "grid", placeItems: "center" }}>
+        <ImagePlus size={27}/>
+      </button>
+      <input ref={galleryRef} type="file" accept="image/*" hidden onChange={e => { void scanGalleryImage(e.target.files?.[0]); e.currentTarget.value = ""; }}/>
+    </div>
 
-      <section style={camera ? { ...panel, position: "fixed", inset: 0, zIndex: 1001, border: 0, borderRadius: 0, padding: 0, margin: 0, boxShadow: "none", background: "#050b18", display: "flex", flexDirection: "column", color: "#fff" } : { ...panel, padding: 12, marginBottom: 14 }}>
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, padding: camera ? "max(18px, env(safe-area-inset-top)) 16px 14px" : "4px 4px 12px" }}>
-          <div>
-            <b style={{ color: camera ? "#fff" : "#071b4a", fontSize: 15 }}>{camera ? "Scan QR Kehadiran" : "Kamera Pemindai"}</b>
-            <div style={{ color: camera ? "#b9c5d8" : "#8491a7", fontSize: 11, marginTop: 3 }}>{camera ? "Arahkan kode QR ke dalam bingkai" : "Gunakan kamera belakang perangkat"}</div>
-          </div>
-          <span style={{ display: "inline-flex", alignItems: "center", gap: 6, color: camera ? "#12835c" : "#8491a7", fontSize: 11, fontWeight: 750 }}>
-            <span style={{ width: 7, height: 7, borderRadius: 9, background: camera ? "#18a66b" : "#aab4c3" }}/>
-            {camera ? "KAMERA AKTIF" : "SIAGA"}
-          </span>
-        </div>
-
-        <div style={camera ? { position: "relative", overflow: "hidden", borderRadius: 0, background: "#050b18", flex: 1, minHeight: 0 } : { position: "relative", overflow: "hidden", borderRadius: 17, background: "linear-gradient(145deg,#071b4a,#102d68)", aspectRatio: "4 / 3", minHeight: 250 }}>
-          <video ref={videoRef} muted playsInline autoPlay
-            style={{ width: "100%", height: "100%", position: "absolute", inset: 0, objectFit: "cover", opacity: camera ? 1 : 0 }}/>
-          {!camera && <div style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", textAlign: "center", padding: 24, color: "#fff" }}>
-            <div>
-              <div style={{ width: 74, height: 74, borderRadius: 23, margin: "0 auto 15px", display: "grid", placeItems: "center", background: "#ffffff16", border: "1px solid #ffffff25" }}>
-                <QrCode size={39}/>
-              </div>
-              <b style={{ display: "block", fontSize: 17 }}>Scanner siap digunakan</b>
-              <span style={{ display: "block", fontSize: 12, color: "#c6d6f3", marginTop: 7 }}>Tekan tombol di bawah untuk membuka kamera</span>
-            </div>
-          </div>}
-          {camera && <div style={{ position: "absolute", inset: 0, pointerEvents: "none", display: "grid", placeItems: "center" }}>
-            <div style={{ width: "min(84vw, 420px)", aspectRatio: "1", position: "relative", borderRadius: 22, border: "1px solid #ffffff45", boxShadow: "0 0 0 999px rgba(4,15,39,.35)" }}>
-              <i style={{ position: "absolute", left: -2, top: -2, width: 35, height: 35, borderTop: "4px solid #35d4ff", borderLeft: "4px solid #35d4ff", borderRadius: "18px 0 0 0" }}/>
-              <i style={{ position: "absolute", right: -2, top: -2, width: 35, height: 35, borderTop: "4px solid #35d4ff", borderRight: "4px solid #35d4ff", borderRadius: "0 18px 0 0" }}/>
-              <i style={{ position: "absolute", left: -2, bottom: -2, width: 35, height: 35, borderBottom: "4px solid #35d4ff", borderLeft: "4px solid #35d4ff", borderRadius: "0 0 0 18px" }}/>
-              <i style={{ position: "absolute", right: -2, bottom: -2, width: 35, height: 35, borderBottom: "4px solid #35d4ff", borderRight: "4px solid #35d4ff", borderRadius: "0 0 18px 0" }}/>
-              <div style={{ position: "absolute", left: "8%", right: "8%", top: "50%", height: 2, background: "linear-gradient(90deg,transparent,#35d4ff,transparent)", boxShadow: "0 0 12px #35d4ff" }}/>
-            </div>
-          </div>}
-          {camera && <div style={{ position: "absolute", left: 0, right: 0, bottom: 13, textAlign: "center", color: "white", fontSize: 11, textShadow: "0 1px 5px #000" }}>Posisikan QR tepat di dalam bingkai</div>}
-        </div>
-
-        <div style={{ display: "grid", gridTemplateColumns: camera ? "1fr 1fr 1fr" : "1fr", gap: 8, margin: camera ? 0 : "12px 0 0", padding: camera ? "12px 16px max(20px, env(safe-area-inset-bottom))" : 0, background: camera ? "#050b18" : "transparent" }}>
-          {!camera
-            ? <button type="button" onClick={() => void startCamera()} disabled={!org}
-                style={{ ...control, background: "#1677ff", color: "#fff", border: 0, fontWeight: 800, display: "flex", justifyContent: "center", alignItems: "center", gap: 9, minHeight: 49, opacity: org ? 1 : .6 }}>
-                <Camera size={19}/> Aktifkan Kamera
-              </button>
-            : <>
-              <button type="button" onClick={() => void toggleTorch()} disabled={!torchAvailable}
-                style={{ ...control, background: "#14213a", color: "#fff", borderColor: "#263754", display: "flex", justifyContent: "center", alignItems: "center", gap: 7, fontSize: 12, opacity: torchAvailable ? 1 : .45 }}>
-                {torch ? <FlashlightOff size={17}/> : <Flashlight size={17}/>} {torch ? "Senter mati" : "Senter"}
-              </button>
-              <button type="button" onClick={() => setSound(v => !v)}
-                style={{ ...control, display: "flex", justifyContent: "center", alignItems: "center", gap: 7, fontSize: 12 }}>
-                {sound ? <Volume2 size={17}/> : <VolumeX size={17}/>} Suara {sound ? "aktif" : "mati"}
-              </button>
-              <button type="button" onClick={stopCamera}
-                style={{ ...control, background: "#fff1f1", color: "#c23b3b", borderColor: "#ffd7d7", display: "flex", justifyContent: "center", alignItems: "center", gap: 7, fontSize: 12 }}>
-                <CameraOff size={17}/> Matikan
-              </button>
-            </>}
-        </div>
-        {cameraError && <div style={{ marginTop: 10, padding: 11, borderRadius: 11, background: "#fff5e9", color: "#925d12", fontSize: 12, lineHeight: 1.5 }}>{cameraError}</div>}
-        {notice && <div role="status" style={{ marginTop: 10, padding: 12, borderRadius: 11, background: noticeKind === "success" ? "#eaf8f1" : noticeKind === "error" ? "#fff1f1" : "#edf5ff", color: noticeKind === "success" ? "#14734f" : noticeKind === "error" ? "#b33333" : "#245caa", fontSize: 12, fontWeight: 650, display: "flex", alignItems: "center", gap: 8 }}>
-          {noticeKind === "success" && <CheckCircle2 size={17}/>}
-          {busy ? "Memproses hasil pemindaian..." : notice}
-        </div>}
-      </section>
-
-      <section style={{ ...panel, marginBottom: 14 }}>
-        <b style={{ display: "block", color: "#071b4a", fontSize: 14, marginBottom: 5 }}>Input QR manual</b>
-        <p style={{ margin: "0 0 11px", color: "#8491a7", fontSize: 11 }}>Gunakan jika kamera perangkat tidak mendukung pemindaian otomatis.</p>
-        <form onSubmit={e => { e.preventDefault(); void submitToken(manualToken); }} style={{ display: "flex", gap: 8 }}>
-          <input value={manualToken} onChange={e => setManualToken(e.target.value)} placeholder="Masukkan token QR..." autoComplete="off" style={{ ...control, minWidth: 0, flex: 1 }}/>
-          <button className="primary compact" disabled={busy || !manualToken.trim()} style={{ display: "flex", alignItems: "center", gap: 6 }}>
-            <Search size={15}/> Proses
-          </button>
-        </form>
-      </section>
-
-      <section style={panel}>
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, marginBottom: 12 }}>
-          <div><b style={{ color: "#071b4a", fontSize: 14 }}>Hasil Pemindaian</b><div style={{ color: "#8491a7", fontSize: 11, marginTop: 3 }}>Catatan terbaru pada sesi ini</div></div>
-          <span style={{ background: "#edf5ff", color: "#176bd5", borderRadius: 20, padding: "6px 10px", fontSize: 11, fontWeight: 800 }}>{results.length} tercatat</span>
-        </div>
-        {!results.length
-          ? <div style={{ padding: "26px 12px", textAlign: "center", color: "#9aa5b6", fontSize: 12 }}>
-              <QrCode size={27} style={{ marginBottom: 8, opacity: .55 }}/>
-              <div>Belum ada QR yang dipindai.</div>
-            </div>
-          : <div style={{ display: "grid", gap: 8 }}>
-              {results.map((r, i) => <article key={r.fullName + r.at + i} style={{ display: "flex", alignItems: "center", gap: 10, padding: 11, border: "1px solid #e8edf5", borderRadius: 13 }}>
-                <span style={{ width: 37, height: 37, borderRadius: 12, background: "#eaf8f1", color: "#16855f", display: "grid", placeItems: "center", flexShrink: 0 }}><CheckCircle2 size={20}/></span>
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <b style={{ display: "block", color: "#17233d", fontSize: 12 }}>{r.fullName}</b>
-                  <small style={{ display: "block", color: "#8491a7", fontSize: 10, marginTop: 3 }}>{r.identity || (r.personType === "student" ? "Nomor siswa —" : "Nomor pegawai —")} · {r.label}</small>
-                </div>
-                <time style={{ color: "#8491a7", fontSize: 10, whiteSpace: "nowrap" }}>{r.at}</time>
-              </article>)}
-            </div>}
-      </section>
-    </section>
+    {cameraError && <div role="alert" style={{ position: "absolute", left: 16, right: 16, bottom: "4%", zIndex: 4, borderRadius: 12, padding: 12, background: "#fff4e5", color: "#8b5410", fontSize: 12, textAlign: "center" }}>{cameraError}</div>}
+    {notice && <div role="status" style={{ position: "absolute", left: 16, right: 16, top: "23%", zIndex: 4, borderRadius: 12, padding: 13, background: noticeKind === "success" ? "#eaf8f1" : "#fff1f1", color: noticeKind === "success" ? "#14734f" : "#b33333", fontSize: 13, fontWeight: 700, textAlign: "center" }}>{busy ? "Memproses QR..." : notice}</div>}
   </main>;
 }
