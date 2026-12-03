@@ -1,7 +1,7 @@
 "use client";
 import {useEffect,useMemo,useRef,useState} from "react";
 import {useRouter} from "next/navigation";
-import {ArrowLeft,CalendarDays,Users,GraduationCap,Clock3,Save,CheckCircle2,Search,Check} from "lucide-react";
+import {ArrowLeft,CalendarDays,Users,GraduationCap,Clock3,Save,CheckCircle2,Search,Check,QrCode} from "lucide-react";
 import WorkspaceFrame from "@/components/WorkspaceFrame";
 type Person={id:string;fullName:string;studentNumber?:string|null;employeeNumber?:string|null;classroomId?:string};
 type RecordItem={studentId?:string;teacherId?:string;status:string;checkIn?:string|null;checkOut?:string|null;notes?:string|null};
@@ -26,7 +26,7 @@ export default function AttendancePage(){
  function markAllPresent(){setEntries(v=>v.map(e=>({...e,status:"present",recorded:false})));setNotice("Semua peserta ditandai Hadir. Tekan Simpan Presensi untuk menyimpan.");}
  if(loading)return <WorkspaceFrame active="attendance"><main className="workspace-loading"><section className="login-card">Menyiapkan data kehadiran...</section></main></WorkspaceFrame>;
  return <WorkspaceFrame active="attendance"><header className="students-top"><button className="secondary" onClick={()=>router.push("/dashboard")}><ArrowLeft size={16}/> Kembali</button><div className="school-brand"><span className="school-logo"><CalendarDays size={20}/></span><span><b>delifora</b><small>RUANG LEMBAGA</small></span></div></header><section className="students-content">
- <div className="students-title"><div><span className="eyebrow">KEHADIRAN</span><h1>Presensi</h1></div></div>
+ <div className="students-title"><div><span className="eyebrow">KEHADIRAN</span><h1>Presensi</h1></div><button className="primary compact" onClick={()=>router.push("/dashboard/presensi/scan")}><QrCode size={16}/> Scan QR</button></div>
  <div style={{display:"grid",gridTemplateColumns:"repeat(2,minmax(0,1fr))",gap:10,marginBottom:16}}><button className={kind==="students"?"primary":"secondary"} onClick={()=>changeKind("students")}><GraduationCap size={17}/> Presensi Siswa</button><button className={kind==="teachers"?"primary":"secondary"} onClick={()=>changeKind("teachers")}><Users size={17}/> Presensi Guru</button></div>
  <section className="students-panel" style={{padding:16,marginBottom:16}}><div className="student-form-grid"><label>Tanggal presensi<input type="date" value={date} onChange={async e=>{setDate(e.target.value);try{await load(org,kind,e.target.value,classId)}catch(x){setNotice(x instanceof Error?x.message:"Gagal memuat")}}}/></label>{kind==="students"&&<label>Kelas<select value={classId} onChange={async e=>{setClassId(e.target.value);try{await load(org,kind,date,e.target.value)}catch(x){setNotice(x instanceof Error?x.message:"Gagal memuat")}}}><option value="">Pilih kelas</option>{filteredClasses.map(c=><option key={c.id} value={c.id}>{c.gradeName} {c.name}</option>)}</select></label>}</div></section>
  {notice&&<div className="students-notice">{notice}</div>}
