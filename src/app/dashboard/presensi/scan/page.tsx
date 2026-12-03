@@ -251,11 +251,11 @@ export default function AttendanceQrScannerPage() {
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 9 }}>
           <button type="button" onClick={() => { setPersonType("student"); setClassroomId(""); setNotice(""); }}
             style={{ ...control, border: personType === "student" ? "2px solid #1677ff" : "1px solid #e5eaf2", background: personType === "student" ? "#edf5ff" : "#fff", color: personType === "student" ? "#1264d8" : "#66748a", fontWeight: 750, transition: "all 240ms cubic-bezier(0.2, 0.75, 0.25, 1)", transform: personType === "student" ? "translateY(0)" : "translateY(0)", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
-            <GraduationCap size={18}/> Absensi Siswa
+            <GraduationCap size={18}/> Siswa
           </button>
           <button type="button" onClick={() => { setPersonType("teacher"); setClassroomId(""); setNotice(""); }}
             style={{ ...control, border: personType === "teacher" ? "2px solid #1677ff" : "1px solid #e5eaf2", background: personType === "teacher" ? "#edf5ff" : "#fff", color: personType === "teacher" ? "#1264d8" : "#66748a", fontWeight: 750, display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
-            <Users size={18}/> Absensi Guru
+            <Users size={18}/> Guru
           </button>
         </div>
         <div style={{ display: "grid", gridTemplateColumns: personType === "student" ? "1fr 1fr" : "1fr", gap: 10, marginTop: 13 }}>
