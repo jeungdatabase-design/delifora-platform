@@ -6,7 +6,6 @@ import {
   ArrowLeft, Camera, CameraOff, CheckCircle2, Flashlight, FlashlightOff,
   GraduationCap, QrCode, Search, Users, Volume2, VolumeX
 } from "lucide-react";
-import WorkspaceFrame from "@/components/WorkspaceFrame";
 
 type ClassItem = { id: string; name: string; gradeName: string; academicYearId: string };
 type ScanResult = {
@@ -230,8 +229,8 @@ export default function AttendanceQrScannerPage() {
     }
   }, [torch, torchAvailable]);
 
-  return <WorkspaceFrame active="attendance">
-    <header className="students-top">
+  return <main style={{ minHeight: "100dvh", background: "#f5f8ff", paddingBottom: 24 }}>
+    <header style={{ position: "sticky", top: 0, zIndex: 20, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, padding: "12px 16px", background: "#fff", borderBottom: "1px solid #e8edf5" }}>
       <button className="secondary" onClick={() => { stopCamera(); router.push("/dashboard/presensi"); }}>
         <ArrowLeft size={16}/> Kembali
       </button>
@@ -241,11 +240,11 @@ export default function AttendanceQrScannerPage() {
       </div>
     </header>
 
-    <section className="students-content" style={{ maxWidth: 760, paddingTop: 22 }}>
-      <div style={{ marginBottom: 18 }}>
+    <section className="students-content" style={{ width: "100%", maxWidth: 900, margin: "0 auto", padding: "14px 14px 28px" }}>
+      <div style={{ marginBottom: 12 }}>
         <span className="eyebrow">PRESENSI DIGITAL</span>
-        <h1 style={{ color: "#071b4a", fontSize: 27, margin: "6px 0" }}>Pemindai Kehadiran</h1>
-        <p style={{ color: "#71809b", fontSize: 13, margin: 0 }}>Arahkan QR identitas ke dalam bingkai untuk mencatat kehadiran secara otomatis.</p>
+        <h1 style={{ color: "#071b4a", fontSize: 23, margin: "4px 0" }}>Scan Kehadiran</h1>
+        <p style={{ color: "#71809b", fontSize: 12, margin: 0 }}>Arahkan QR identitas ke bingkai pemindai.</p>
       </div>
 
       <section style={{ ...panel, marginBottom: 14 }}>
@@ -371,5 +370,5 @@ export default function AttendanceQrScannerPage() {
             </div>}
       </section>
     </section>
-  </WorkspaceFrame>;
+  </main>;
 }
