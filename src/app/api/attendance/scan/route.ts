@@ -5,7 +5,7 @@ import { db } from "@/lib/neon-auth/database";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 const clean = (v: unknown) => typeof v === "string" ? v.trim() : "";
-const validDate = (v: string) => /^\\d{4}-\\d{2}-\\d{2}$/.test(v);
+const validDate = (v: string) => /^\d{4}-\d{2}-\d{2}$/.test(v);
 export async function POST(req: NextRequest) {
   try {
     const { data, error } = await neonAuth.getSession();
@@ -39,9 +39,11 @@ export async function POST(req: NextRequest) {
         DO UPDATE SET
           check_out=CASE WHEN public.df_teacher_attendance.check_in IS NOT NULL AND public.df_teacher_attendance.check_out IS NULL THEN localtime ELSE public.df_teacher_attendance.check_out END,
           updated_at=now(), marked_by=${uid}::uuid
+        WHERE public.df_teacher_attendance.check_out IS NULL
         RETURNING check_in AS "checkIn", check_out AS "checkOut"`;
       await db`UPDATE public.df_teacher_qr_tokens SET last_used_at=now()
         WHERE organization_id=${org}::uuid AND token_hash=${tokenHash} AND revoked_at IS NULL`;
+      if (!saved.length) return NextResponse.json({ error: "Presensi guru hari ini sudah lengkap (jam masuk dan pulang tercatat)." }, { status: 409 });
       const record = saved[0];
       const action = record.checkOut ? "Pulang" : "Masuk";
       return NextResponse.json({ success: true, personType, person: teacher, action, checkIn: record.checkIn, checkOut: record.checkOut,
