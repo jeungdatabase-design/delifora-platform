@@ -48,7 +48,12 @@ export default function Home() {
     setSubmitting(true);
     setNotice("");
     try {
-      await neonAuthClient.signIn.email({ email: email.trim(), password });
+      const { error: signInError } = await neonAuthClient.signIn.email({ email: email.trim(), password });
+      if (signInError) {
+        setNotice(signInError.message || "Email atau kata sandi tidak sesuai.");
+        setSubmitting(false);
+        return;
+      }
       const response = await fetch("/api/platform/session", { cache: "no-store" });
       if (!response.ok) {
         setNotice("Login berhasil, tetapi sesi belum dapat diverifikasi. Coba muat ulang halaman.");
