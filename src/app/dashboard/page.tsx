@@ -16,7 +16,7 @@ function formatDate(value: string | null) { return value ? new Intl.DateTimeForm
 
 const apps = [
   { title: "Data Induk", description: "Kelola akademik, siswa, dan guru", href: "/dashboard/data-induk", icon: Database, color: "blue" },
-  { title: "Presensi", description: "Catat kehadiran siswa dan guru", href: "/dashboard/presensi", icon: CalendarDays, color: "orange" },
+  { title: "Absensi", description: "Catat kehadiran siswa dan guru", href: "/dashboard/presensi", icon: CalendarDays, color: "orange" },
 ];
 
 export default function DashboardPage() {
