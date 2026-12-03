@@ -12,7 +12,8 @@ export async function POST(req: NextRequest) {
     const uid = data?.user?.id;
     if (error || !uid) return NextResponse.json({ error: "Silakan masuk kembali." }, { status: 401 });
     const body = await req.json();
-    const org = clean(body.organizationId), date = clean(body.date), token = clean(body.token);
+    const org = clean(body.organizationId), token = clean(body.token);
+    const date = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
     if (!org || !token || !validDate(date))
       return NextResponse.json({ error: "QR, lembaga, dan tanggal absensi wajib diisi." }, { status: 400 });
     if (token.length > 256) return NextResponse.json({ error: "QR tidak valid." }, { status: 400 });
