@@ -229,8 +229,8 @@ export default function AttendanceQrScannerPage() {
     }
   }, [torch, torchAvailable]);
 
-  return <main style={{ minHeight: "100dvh", background: "#f5f8ff", paddingBottom: 24 }}>
-    <header style={{ position: "sticky", top: 0, zIndex: 20, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, padding: "12px 16px", background: "#fff", borderBottom: "1px solid #e8edf5" }}>
+  return <main style={{ minHeight: "100dvh", background: camera ? "#050b18" : "#f5f8ff", paddingBottom: camera ? 0 : 24, position: camera ? "fixed" : "relative", inset: camera ? 0 : undefined, zIndex: camera ? 1000 : undefined, overflowY: camera ? "hidden" : "auto" }}>
+    <header style={{ display: camera ? "none" : "flex", position: "sticky", top: 0, zIndex: 20, alignItems: "center", alignItems: "center", justifyContent: "space-between", gap: 12, padding: "12px 16px", background: "#fff", borderBottom: "1px solid #e8edf5" }}>
       <button className="secondary" onClick={() => { stopCamera(); router.push("/dashboard/presensi"); }}>
         <ArrowLeft size={16}/> Kembali
       </button>
@@ -273,11 +273,11 @@ export default function AttendanceQrScannerPage() {
         </div>
       </section>
 
-      <section style={{ ...panel, padding: 12, marginBottom: 14 }}>
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, padding: "4px 4px 12px" }}>
+      <section style={camera ? { ...panel, position: "fixed", inset: 0, zIndex: 1001, border: 0, borderRadius: 0, padding: 0, margin: 0, boxShadow: "none", background: "#050b18", display: "flex", flexDirection: "column", color: "#fff" } : { ...panel, padding: 12, marginBottom: 14 }}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, padding: camera ? "max(18px, env(safe-area-inset-top)) 16px 14px" : "4px 4px 12px" }}>
           <div>
-            <b style={{ color: "#071b4a", fontSize: 15 }}>Kamera Pemindai</b>
-            <div style={{ color: "#8491a7", fontSize: 11, marginTop: 3 }}>Gunakan kamera belakang perangkat</div>
+            <b style={{ color: camera ? "#fff" : "#071b4a", fontSize: 15 }}>{camera ? "Scan QR Kehadiran" : "Kamera Pemindai"}</b>
+            <div style={{ color: camera ? "#b9c5d8" : "#8491a7", fontSize: 11, marginTop: 3 }}>{camera ? "Arahkan kode QR ke dalam bingkai" : "Gunakan kamera belakang perangkat"}</div>
           </div>
           <span style={{ display: "inline-flex", alignItems: "center", gap: 6, color: camera ? "#12835c" : "#8491a7", fontSize: 11, fontWeight: 750 }}>
             <span style={{ width: 7, height: 7, borderRadius: 9, background: camera ? "#18a66b" : "#aab4c3" }}/>
@@ -285,7 +285,7 @@ export default function AttendanceQrScannerPage() {
           </span>
         </div>
 
-        <div style={{ position: "relative", overflow: "hidden", borderRadius: 17, background: "linear-gradient(145deg,#071b4a,#102d68)", aspectRatio: "4 / 3", minHeight: 250 }}>
+        <div style={camera ? { position: "relative", overflow: "hidden", borderRadius: 0, background: "#050b18", flex: 1, minHeight: 0 } : { position: "relative", overflow: "hidden", borderRadius: 17, background: "linear-gradient(145deg,#071b4a,#102d68)", aspectRatio: "4 / 3", minHeight: 250 }}>
           <video ref={videoRef} muted playsInline autoPlay
             style={{ width: "100%", height: "100%", position: "absolute", inset: 0, objectFit: "cover", opacity: camera ? 1 : 0 }}/>
           {!camera && <div style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", textAlign: "center", padding: 24, color: "#fff" }}>
@@ -298,7 +298,7 @@ export default function AttendanceQrScannerPage() {
             </div>
           </div>}
           {camera && <div style={{ position: "absolute", inset: 0, pointerEvents: "none", display: "grid", placeItems: "center" }}>
-            <div style={{ width: "min(66vw, 270px)", aspectRatio: "1", position: "relative", borderRadius: 22, border: "1px solid #ffffff45", boxShadow: "0 0 0 999px rgba(4,15,39,.35)" }}>
+            <div style={{ width: "min(84vw, 420px)", aspectRatio: "1", position: "relative", borderRadius: 22, border: "1px solid #ffffff45", boxShadow: "0 0 0 999px rgba(4,15,39,.35)" }}>
               <i style={{ position: "absolute", left: -2, top: -2, width: 35, height: 35, borderTop: "4px solid #35d4ff", borderLeft: "4px solid #35d4ff", borderRadius: "18px 0 0 0" }}/>
               <i style={{ position: "absolute", right: -2, top: -2, width: 35, height: 35, borderTop: "4px solid #35d4ff", borderRight: "4px solid #35d4ff", borderRadius: "0 18px 0 0" }}/>
               <i style={{ position: "absolute", left: -2, bottom: -2, width: 35, height: 35, borderBottom: "4px solid #35d4ff", borderLeft: "4px solid #35d4ff", borderRadius: "0 0 0 18px" }}/>
@@ -309,7 +309,7 @@ export default function AttendanceQrScannerPage() {
           {camera && <div style={{ position: "absolute", left: 0, right: 0, bottom: 13, textAlign: "center", color: "white", fontSize: 11, textShadow: "0 1px 5px #000" }}>Posisikan QR tepat di dalam bingkai</div>}
         </div>
 
-        <div style={{ display: "grid", gridTemplateColumns: camera ? "1fr 1fr 1fr" : "1fr", gap: 8, marginTop: 12 }}>
+        <div style={{ display: "grid", gridTemplateColumns: camera ? "1fr 1fr 1fr" : "1fr", gap: 8, margin: camera ? 0 : "12px 0 0", padding: camera ? "12px 16px max(20px, env(safe-area-inset-bottom))" : 0, background: camera ? "#050b18" : "transparent" }}>
           {!camera
             ? <button type="button" onClick={() => void startCamera()} disabled={!org}
                 style={{ ...control, background: "#1677ff", color: "#fff", border: 0, fontWeight: 800, display: "flex", justifyContent: "center", alignItems: "center", gap: 9, minHeight: 49, opacity: org ? 1 : .6 }}>
@@ -317,7 +317,7 @@ export default function AttendanceQrScannerPage() {
               </button>
             : <>
               <button type="button" onClick={() => void toggleTorch()} disabled={!torchAvailable}
-                style={{ ...control, display: "flex", justifyContent: "center", alignItems: "center", gap: 7, fontSize: 12, opacity: torchAvailable ? 1 : .45 }}>
+                style={{ ...control, background: "#14213a", color: "#fff", borderColor: "#263754", display: "flex", justifyContent: "center", alignItems: "center", gap: 7, fontSize: 12, opacity: torchAvailable ? 1 : .45 }}>
                 {torch ? <FlashlightOff size={17}/> : <Flashlight size={17}/>} {torch ? "Senter mati" : "Senter"}
               </button>
               <button type="button" onClick={() => setSound(v => !v)}
