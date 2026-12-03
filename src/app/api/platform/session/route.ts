@@ -5,6 +5,8 @@ import { db } from "@/lib/neon-auth/database";
 export const runtime = "nodejs";
 
 export async function GET() {
+  const requestId = crypto.randomUUID();
+  let stage = "read_auth_session";
   try {
     const { data, error } = await neonAuth.getSession();
     if (error || !data?.user?.id) {
@@ -12,6 +14,7 @@ export async function GET() {
     }
 
     const userId = data.user.id;
+    stage = "read_platform_and_memberships";
     const results = await db.transaction([
       db`SELECT set_config('app.neon_user_id', ${userId}, true)`,
       db`SELECT role FROM public.df_platform_admins
@@ -101,9 +104,16 @@ export async function GET() {
       isPlatformSuperAdmin: adminRows.length > 0,
       memberships
     }, { headers: { "Cache-Control": "no-store" } });
-  } catch {
+  } catch (error) {
+    const safeError = error as { code?: unknown; name?: unknown };
+    console.error("[platform.session] failed", {
+      requestId,
+      stage,
+      errorName: typeof safeError?.name === "string" ? safeError.name : "UnknownError",
+      errorCode: typeof safeError?.code === "string" ? safeError.code : undefined
+    });
     return NextResponse.json(
-      { authenticated: false, error: "Sesi atau hak akses belum dapat diverifikasi." },
+      { authenticated: false, error: "Sesi atau hak akses belum dapat diverifikasi.", requestId, stage },
       { status: 500, headers: { "Cache-Control": "no-store" } }
     );
   }
