@@ -23,7 +23,7 @@ type Plan = {
   price_amount: number | string;
   currency: string;
   billing_interval: string;
-  trial_days: number;
+  masa coba_days: number;
   is_active: boolean;
   features: Feature[];
 };
@@ -36,14 +36,14 @@ type Organization = {
   created_at: string;
   subscription_status: string | null;
   plan_name: string | null;
-  trial_ends_at: string | null;
+  masa coba_ends_at: string | null;
   ends_at: string | null;
 };
 type Subscription = {
   id: string;
   status: string;
   starts_at: string;
-  trial_ends_at: string | null;
+  masa coba_ends_at: string | null;
   ends_at: string | null;
   created_at: string;
   organization_name: string;
@@ -55,7 +55,7 @@ type AdminData = {
   user?: { email?: string; name?: string };
   summary: {
     organizations: number;
-    trials: number;
+    masa cobas: number;
     active_subscriptions: number;
     plans: number;
   };
@@ -77,7 +77,7 @@ const rupiah = (value: number | string) =>
 const dateLabel = (value: string | null) =>
   value ? new Intl.DateTimeFormat("id-ID", { dateStyle: "medium" }).format(new Date(value)) : "—";
 const statusLabel = (value: string | null) => {
-  if (value === "trial") return "Trial";
+  if (value === "masa coba") return "Masa coba";
   if (value === "active") return "Aktif";
   if (value === "expired") return "Berakhir";
   if (value === "suspended") return "Ditangguhkan";
@@ -91,7 +91,7 @@ export default function PlatformPage() {
   const [data, setData] = useState<AdminData | null>(null);
   const [selectedPlanId, setSelectedPlanId] = useState("");
   const [planPrice, setPlanPrice] = useState("0");
-  const [planTrial, setPlanTrial] = useState("14");
+  const [planMasa coba, setPlanMasa coba] = useState("14");
   const [planActive, setPlanActive] = useState(true);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -125,7 +125,7 @@ export default function PlatformPage() {
   function choosePlan(plan: Plan) {
     setSelectedPlanId(plan.id);
     setPlanPrice(String(plan.price_amount ?? 0));
-    setPlanTrial(String(plan.trial_days ?? 14));
+    setPlanMasa coba(String(plan.masa coba_days ?? 14));
     setPlanActive(Boolean(plan.is_active));
   }
 
@@ -138,9 +138,9 @@ export default function PlatformPage() {
     event.preventDefault();
     if (!selectedPlan) return;
     const price = Number(planPrice);
-    const trial = Number(planTrial);
-    if (!Number.isSafeInteger(price) || price < 0 || !Number.isInteger(trial) || trial < 0 || trial > 90) {
-      setNotice("Periksa harga dan masa trial. Trial maksimal 90 hari.");
+    const masa coba = Number(planMasa coba);
+    if (!Number.isSafeInteger(price) || price < 0 || !Number.isInteger(masa coba) || masa coba < 0 || masa coba > 90) {
+      setNotice("Periksa harga dan masa masa coba. Masa coba maksimal 90 hari.");
       return;
     }
     setSaving(true);
@@ -149,7 +149,7 @@ export default function PlatformPage() {
       const response = await fetch("/api/platform/admin/plan", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ planId: selectedPlan.id, priceAmount: price, trialDays: trial, isActive: planActive })
+        body: JSON.stringify({ planId: selectedPlan.id, priceAmount: price, masa cobaDays: masa coba, isActive: planActive })
       });
       const result = await response.json() as { error?: string };
       if (!response.ok) throw new Error(result.error || "Paket belum berhasil diperbarui.");
@@ -193,21 +193,21 @@ export default function PlatformPage() {
 
   return <main className="app-shell">
     <aside className="sidebar">
-      <div className="brand"><span className="brand-mark small"><Sparkles/></span><span><b>delifora</b><small>PLATFORM CONTROL</small></span></div>
+      <div className="brand"><span className="brand-mark small"><Sparkles/></span><span><b>delifora</b><small>PENGELOLAAN DELIFORA</small></span></div>
       <nav>{navigation.map(item => { const Icon = item.icon; return <button key={item.key} className={page === item.key ? "selected" : ""} onClick={() => setPage(item.key)}><Icon/>{item.label}</button>; })}</nav>
-      <div className="side-bottom"><ShieldCheck/>Akses Super Admin terverifikasi</div>
+      <div className="side-bottom"><ShieldCheck/>Akses pengelola utama aktif</div>
     </aside>
     <section className="main-area">
       <header className="topbar">
-        <div><span className="eyebrow">PLATFORM ADMINISTRATION</span><h2>{title}</h2></div>
+        <div><span className="eyebrow">PENGELOLAAN PLATFORM</span><h2>{title}</h2></div>
         <div className="user-area"><span>{data?.user?.name || data?.user?.email || "Super Admin"}</span><button className="logout" onClick={signOut}><LogOut size={16}/> Keluar</button></div>
       </header>
       <div className="content">
         {page === "overview" ? <>
-          <div className="welcome"><div><span className="pill">SUPER ADMIN</span><h1>Selamat datang di Delifora.</h1><p>Pantau lembaga, langganan, dan paket layanan dari satu tempat.</p></div><div className="welcome-icon"><Sparkles/></div></div>
+          <div className="welcome"><div><span className="pill">SUPER ADMIN</span><h1>Selamat datang di Delifora.</h1><p>Kelola lembaga, pembayaran, dan paket layanan dari satu tempat.</p></div><div className="welcome-icon"><Sparkles/></div></div>
           <div className="stats">
-            <article><span>Total lembaga</span><Building2/><strong>{data?.summary.organizations ?? 0}</strong><small>Organisasi terdaftar</small></article>
-            <article><span>Masa trial</span><CalendarClock/><strong>{data?.summary.trials ?? 0}</strong><small>Lembaga dalam masa uji coba</small></article>
+            <article><span>Total lembaga</span><Building2/><strong>{data?.summary.organizations ?? 0}</strong><small>Lembaga terdaftar</small></article>
+            <article><span>Masa coba</span><CalendarClock/><strong>{data?.summary.masa cobas ?? 0}</strong><small>Lembaga dalam masa coba</small></article>
             <article><span>Langganan aktif</span><CreditCard/><strong>{data?.summary.active_subscriptions ?? 0}</strong><small>Berlangganan aktif</small></article>
             <article><span>Paket layanan</span><Layers3/><strong>{data?.summary.plans ?? 0}</strong><small>Paket terdaftar</small></article>
           </div>
@@ -223,20 +223,20 @@ export default function PlatformPage() {
         </section> : null}
 
         {page === "subscriptions" ? <section className="panel">
-          <div className="panel-head"><div><h3>Langganan</h3><p>Pantau masa trial, status, dan paket setiap lembaga</p></div><button className="secondary" onClick={() => void load()}><RefreshCw size={14}/> Muat ulang</button></div>
-          <div className="table-wrap"><table><thead><tr><th>Lembaga</th><th>Paket</th><th>Harga/tahun</th><th>Status</th><th>Mulai</th><th>Trial berakhir</th></tr></thead><tbody>
-            {(data?.subscriptions ?? []).map(item => <tr key={item.id}><td>{item.organization_name}</td><td>{item.plan_name}</td><td>{rupiah(item.price_amount)}</td><td><span className="status-tag">{statusLabel(item.status)}</span></td><td>{dateLabel(item.starts_at)}</td><td>{dateLabel(item.trial_ends_at)}</td></tr>)}
+          <div className="panel-head"><div><h3>Langganan</h3><p>Pantau masa masa coba, status, dan paket setiap lembaga</p></div><button className="secondary" onClick={() => void load()}><RefreshCw size={14}/> Muat ulang</button></div>
+          <div className="table-wrap"><table><thead><tr><th>Lembaga</th><th>Paket</th><th>Harga/tahun</th><th>Status</th><th>Mulai</th><th>Masa coba berakhir</th></tr></thead><tbody>
+            {(data?.subscriptions ?? []).map(item => <tr key={item.id}><td>{item.organization_name}</td><td>{item.plan_name}</td><td>{rupiah(item.price_amount)}</td><td><span className="status-tag">{statusLabel(item.status)}</span></td><td>{dateLabel(item.starts_at)}</td><td>{dateLabel(item.masa coba_ends_at)}</td></tr>)}
           </tbody></table></div>
         </section> : null}
 
         {page === "plans" ? <section className="panel">
-          <div className="panel-head"><div><h3>Paket & Fitur</h3><p>Atur harga tahunan, masa trial, dan akses setiap fitur</p></div><button className="secondary" onClick={() => void load()}><RefreshCw size={14}/> Muat ulang</button></div>
+          <div className="panel-head"><div><h3>Paket & Fitur</h3><p>Atur harga tahunan, masa masa coba, dan akses setiap fitur</p></div><button className="secondary" onClick={() => void load()}><RefreshCw size={14}/> Muat ulang</button></div>
           <div className="plan-management">
             <div className="plan-picker">{(data?.plans ?? []).map(plan => <button type="button" key={plan.id} className={selectedPlanId === plan.id ? "plan-choice active" : "plan-choice"} onClick={() => choosePlan(plan)}><b>{plan.name}</b><span>{rupiah(plan.price_amount)} / tahun</span></button>)}</div>
             {selectedPlan ? <div className="plan-editor">
               <form className="form-grid" onSubmit={savePlan}>
                 <label>Harga per tahun (Rupiah)<input type="number" min="0" step="1000" value={planPrice} onChange={e => setPlanPrice(e.target.value)} required/></label>
-                <label>Masa trial (hari)<input type="number" min="0" max="90" value={planTrial} onChange={e => setPlanTrial(e.target.value)} required/></label>
+                <label>Masa coba (hari)<input type="number" min="0" max="90" value={planMasa coba} onChange={e => setPlanMasa coba(e.target.value)} required/></label>
                 <label className="inline-check"><input type="checkbox" checked={planActive} onChange={e => setPlanActive(e.target.checked)}/> Paket aktif dan dapat dipilih</label>
                 <div><button className="primary" disabled={saving}>{saving ? "Menyimpan..." : "Simpan pengaturan paket"}</button></div>
               </form>
@@ -248,7 +248,7 @@ export default function PlatformPage() {
         </section> : null}
 
         {notice ? <p className="notice" role="status">{notice}</p> : null}
-        <p className="footnote">Perubahan paket dan fitur dicatat melalui backend Neon dengan pemeriksaan hak akses Super Admin.</p>
+        <p className="footnote">Setiap perubahan paket dan layanan tercatat dan hanya dapat dilakukan oleh pengelola utama.</p>
       </div>
     </section>
   </main>;
