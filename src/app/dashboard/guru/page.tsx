@@ -1,7 +1,8 @@
 "use client";
 import {useEffect,useRef,useState,FormEvent} from "react";
 import {useRouter} from "next/navigation";
-import {ArrowLeft,Plus,Users,Search,Edit3,UserX,QrCode,Printer,X} from "lucide-react";\nimport QRCode from "qrcode";
+import {ArrowLeft,Plus,Users,Search,Edit3,UserX,QrCode,Printer,X} from "lucide-react";
+import QRCode from "qrcode";
 import WorkspaceFrame from "@/components/WorkspaceFrame";
 type Teacher={id:string;employeeNumber:string|null;fullName:string;gender:string|null;phone:string|null;email:string|null;employmentStatus:"active"|"inactive"|"retired"};
 const empty={id:"",employeeNumber:"",fullName:"",gender:"",phone:"",email:"",employmentStatus:"active"};
