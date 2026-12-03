@@ -42,12 +42,12 @@ export default function DashboardPage() {
   const memberships = session?.memberships ?? [];
   const selected = memberships[activeOrg] ?? memberships[0];
   const subscription = selected?.subscription;
-  const userName = session?.user?.name || session?.user?.email?.split("@")[0] || "Sahabat Skula";
+  const userName = session?.user?.name || session?.user?.email?.split("@")[0] || "Sahabat Delifora";
   const firstName = userName.split(/[ ._-]/)[0];
 
   return <main className="skula-home">
     <header className="skula-header">
-      <Link href="/dashboard" className="skula-brand" aria-label="Skula Beranda"><span className="skula-mark"><School size={23}/></span><span><b>skula</b><small>RUANG LEMBAGA</small></span></Link>
+      <Link href="/dashboard" className="skula-brand" aria-label="Delifora Beranda"><span className="skula-mark"><School size={23}/></span><span><b>delifora</b><small>RUANG LEMBAGA</small></span></Link>
       <div className="skula-header-actions"><button className="skula-icon-button" aria-label="Keluar" onClick={signOut}><LogOut size={19}/></button><span className="skula-avatar">{firstName.slice(0,1).toUpperCase()}</span></div>
     </header>
     <div className="skula-page">
