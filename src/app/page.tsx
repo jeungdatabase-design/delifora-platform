@@ -56,7 +56,21 @@ export default function Home() {
     setRows((data ?? []) as Row[]);
   }
 
-  async function createOrganization(event: React.FormEvent<HTMLFormElement>) {\n    event.preventDefault();\n    if (!supabase) return;\n    setCreating(true); setNotice("");\n    const { data, error } = await supabase.functions.invoke("df-provision-school", {\n      body: { name: schoolName, institution_type: schoolType, admin_name: adminName, admin_email: adminEmail }\n    });\n    setCreating(false);\n    if (error || !data?.ok) { setNotice(data?.error || error?.message || "Pendaftaran lembaga belum berhasil."); return; }\n    setNotice(data.message || "Lembaga berhasil ditambahkan.");\n    setShowCreate(false); setSchoolName(""); setAdminName(""); setAdminEmail("");\n    await loadSection("organizations");\n  }\n\n  async function verifySession() {
+  async function createOrganization(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!supabase) return;
+    setCreating(true); setNotice("");
+    const { data, error } = await supabase.functions.invoke("df-provision-school", {
+      body: { name: schoolName, institution_type: schoolType, admin_name: adminName, admin_email: adminEmail }
+    });
+    setCreating(false);
+    if (error || !data?.ok) { setNotice(data?.error || error?.message || "Pendaftaran lembaga belum berhasil."); return; }
+    setNotice(data.message || "Lembaga berhasil ditambahkan.");
+    setShowCreate(false); setSchoolName(""); setAdminName(""); setAdminEmail("");
+    await loadSection("organizations");
+  }
+
+  async function verifySession() {
     if (!supabase) return;
     const { data } = await supabase.auth.getUser();
     if (!data.user) { setProfile(""); return; }
