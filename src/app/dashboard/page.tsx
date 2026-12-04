@@ -1,63 +1,47 @@
 "use client";
-
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import {useEffect,useMemo,useState} from "react";
+import {useRouter} from "next/navigation";
 import Link from "next/link";
-import { Database, CalendarDays, LogOut, School, ChevronRight, Clock3 } from "lucide-react";
+import {Database,CalendarDays,LogOut,School,ChevronRight,Clock3,Users,GraduationCap,BookOpen,Plus,ScanLine,Bell,ArrowUpRight,CalendarCheck,ClipboardList} from "lucide-react";
 import WorkspaceFrame from "@/components/WorkspaceFrame";
-import { neonAuthClient } from "@/lib/neon-auth/client";
-
-type Subscription = { planCode: string; planName: string; status: string; trialEndsAt: string | null; endsAt: string | null; daysRemaining: number | null };
-type SessionInfo = { authenticated: boolean; user?: { id: string; email?: string; name?: string }; memberships?: Array<{ id: string; organization_id: string; organization_name: string; status: string; subscription: Subscription | null }> };
-
-function greeting() { const hour = new Date().getHours(); return hour < 11 ? "Selamat pagi" : hour < 15 ? "Selamat siang" : hour < 18 ? "Selamat sore" : "Selamat malam"; }
-function formatToday() { return new Intl.DateTimeFormat("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(new Date()); }
-function formatDate(value: string | null) { return value ? new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "long", year: "numeric" }).format(new Date(value)) : "—"; }
-
-const apps = [
-  { title: "Data Induk", description: "Kelola akademik, siswa, dan guru", href: "/dashboard/data-induk", icon: Database, color: "blue" },
-  { title: "Absensi", description: "Catat kehadiran siswa dan guru", href: "/dashboard/presensi", icon: CalendarDays, color: "orange" },
-];
-
-export default function DashboardPage() {
-  const router = useRouter();
-  const [session, setSession] = useState<SessionInfo | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [activeOrg, setActiveOrg] = useState(0);
-
-  useEffect(() => {
-    let active = true;
-    fetch("/api/platform/session", { cache: "no-store" })
-      .then(async response => { if (!response.ok) { router.replace("/"); return null; } return await response.json() as SessionInfo; })
-      .then(data => { if (active && data) setSession(data); })
-      .catch(() => router.replace("/"))
-      .finally(() => { if (active) setLoading(false); });
-    return () => { active = false; };
-  }, [router]);
-
-  async function signOut() { await neonAuthClient.signOut(); router.replace("/"); }
-  if (loading) return <main className="center"><section className="login-card">Sebentar, kami siapkan beranda...</section></main>;
-
-  const memberships = session?.memberships ?? [];
-  const selected = memberships[activeOrg] ?? memberships[0];
-  const subscription = selected?.subscription;
-  const userName = session?.user?.name || session?.user?.email?.split("@")[0] || "Sahabat Delifora";
-  const firstName = userName.split(/[ ._-]/)[0];
-
-  return <WorkspaceFrame active="home"><main className="skula-home">
-    <header className="skula-header">
-      <Link href="/dashboard" className="skula-brand" aria-label="Delifora Beranda"><span className="skula-mark"><School size={23}/></span><span><b>delifora</b><small>RUANG LEMBAGA</small></span></Link>
-      <div className="skula-header-actions"><button className="skula-icon-button" aria-label="Keluar" onClick={signOut}><LogOut size={19}/></button><span className="skula-avatar">{firstName.slice(0,1).toUpperCase()}</span></div>
-    </header>
-    <div className="skula-page">
-      {memberships.length > 1 && <label className="skula-school-picker"><span>Pilih lembaga</span><select value={activeOrg} onChange={event => setActiveOrg(Number(event.target.value))}>{memberships.map((item,index)=><option value={index} key={item.id}>{item.organization_name}</option>)}</select></label>}
-      {selected ? <>
-        <section className="skula-greeting"><div><span className="skula-kicker">BERANDA</span><h1>{greeting()}, {firstName} 👋</h1><p>{formatToday()}</p></div><div className="skula-date-icon"><School size={25}/></div></section>
-        <section className="skula-school-card"><div className="skula-school-symbol"><School size={22}/></div><div className="skula-school-name"><small>LEMBAGA ANDA</small><b>{selected.organization_name}</b><span>Semua kegiatan sekolah dalam satu tempat</span></div><ChevronRight size={19}/></section>
-        <div className="skula-section-title"><div><h2>Aplikasi</h2><p>Pilih layanan utama lembaga</p></div></div>
-        <section className="skula-app-grid">{apps.map(app => { const Icon = app.icon; return <Link href={app.href} className="skula-app-tile" key={app.href}><span className={"skula-app-icon "+app.color}><Icon size={27}/></span><b>{app.title}</b><small>{app.description}</small></Link>; })}</section>
-        <section className="skula-plan-card"><div className="skula-plan-icon"><Clock3 size={21}/></div><div className="skula-plan-copy"><small>PAKET LEMBAGA</small><b>{subscription?.planName || "Paket belum tersedia"}</b><span>{subscription?.status === "trial" ? "Masa coba sampai "+formatDate(subscription.trialEndsAt) : subscription?.status === "active" ? "Aktif sampai "+formatDate(subscription.endsAt) : "Lihat informasi paket lembaga"}</span></div>{subscription?.status === "trial" && <span className="skula-days">{subscription.daysRemaining ?? 0} hari lagi</span>}</section>
-      </> : <section className="skula-empty"><div className="skula-empty-icon"><School size={30}/></div><h2>Lembaga belum tersedia</h2><p>Akun ini belum terhubung dengan lembaga. Silakan hubungi pengelola untuk mendapatkan akses.</p></section>}
-    </div>
-  </main></WorkspaceFrame>;
+import {neonAuthClient} from "@/lib/neon-auth/client";
+type Subscription={planCode:string;planName:string;status:string;trialEndsAt:string|null;endsAt:string|null;daysRemaining:number|null};
+type SessionInfo={authenticated:boolean;user?:{id:string;email?:string;name?:string};memberships?:Array<{id:string;organization_id:string;organization_name:string;status:string;subscription:Subscription|null}>};
+type Schedule={id:string;dayOfWeek:number;startTime:string;endTime:string;className:string;gradeName:string;subjectName:string;teacherName:string};
+type Overview={students:number;teachers:number;classes:number;subjects:number;schedules:Schedule[]};
+function greeting(){const h=new Date().getHours();return h<11?"Selamat pagi":h<15?"Selamat siang":h<18?"Selamat sore":"Selamat malam";}
+function dateToday(){return new Intl.DateTimeFormat("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(new Date());}
+function formatDate(v:string|null){return v?new Intl.DateTimeFormat("id-ID",{day:"numeric",month:"long",year:"numeric"}).format(new Date(v)):"—";}
+function dayNumber(){const d=new Date().getDay();return d===0?7:d;}
+const shortcuts=[{title:"Tambah Siswa",description:"Daftarkan peserta didik",href:"/dashboard/peserta-didik",icon:GraduationCap},{title:"Tambah Guru",description:"Kelola data pendidik",href:"/dashboard/guru",icon:Users},{title:"Buat Kelas",description:"Atur rombongan belajar",href:"/dashboard/data-kelas",icon:School},{title:"Scan Absensi",description:"Catat kehadiran",href:"/dashboard/presensi/scan",icon:ScanLine}];
+export default function DashboardPage(){
+ const router=useRouter();const [session,setSession]=useState<SessionInfo|null>(null);const [loading,setLoading]=useState(true);const [activeOrg,setActiveOrg]=useState(0);const [overview,setOverview]=useState<Overview|null>(null);const [overviewLoading,setOverviewLoading]=useState(false);const [overviewError,setOverviewError]=useState("");
+ useEffect(()=>{let live=true;fetch("/api/platform/session",{cache:"no-store"}).then(async r=>{if(!r.ok){router.replace("/");return null;}return await r.json() as SessionInfo;}).then(d=>{if(live&&d)setSession(d);}).catch(()=>router.replace("/")).finally(()=>{if(live)setLoading(false);});return()=>{live=false};},[router]);
+ const memberships=session?.memberships??[];const selected=memberships[activeOrg]??memberships[0];const userName=session?.user?.name||session?.user?.email?.split("@")[0]||"Sahabat Delifora";const firstName=userName.split(/[ ._-]/)[0];const subscription=selected?.subscription;
+ useEffect(()=>{if(!selected?.organization_id)return;let live=true;setOverviewLoading(true);setOverviewError("");setOverview(null);const org=encodeURIComponent(selected.organization_id);Promise.all([fetch("/api/academics?organizationId="+org,{cache:"no-store"}).then(async r=>{const d=await r.json();if(!r.ok)throw new Error(d.error||"Data lembaga belum dapat dimuat.");return d;}),fetch("/api/schedules?organizationId="+org,{cache:"no-store"}).then(async r=>{const d=await r.json();if(!r.ok)throw new Error(d.error||"Jadwal belum dapat dimuat.");return d;})]).then(([a,s])=>{if(live){setOverview({students:a.students?.length??0,teachers:a.teachers?.length??0,classes:(a.classrooms||[]).filter((c:any)=>c.academicYearId===a.years?.find((y:any)=>y.isActive)?.id).length,subjects:(a.subjects||[]).filter((x:any)=>x.isActive).length,schedules:s.schedules||[]});}}).catch(e=>{if(live)setOverviewError(e instanceof Error?e.message:"Ringkasan belum dapat dimuat.");}).finally(()=>{if(live)setOverviewLoading(false);});return()=>{live=false};},[selected?.organization_id]);
+ async function signOut(){await neonAuthClient.signOut();router.replace("/");}
+ const todaySchedule=useMemo(()=>overview?.schedules.filter(s=>s.dayOfWeek===dayNumber()).sort((a,b)=>a.startTime.localeCompare(b.startTime))||[],[overview]);
+ if(loading)return <main className="center"><section className="login-card">Sebentar, kami siapkan beranda...</section></main>;
+ return <WorkspaceFrame active="home"><main className="skula-home dashboard-premium">
+ <header className="skula-header"><Link href="/dashboard" className="skula-brand" aria-label="Delifora Beranda"><span className="skula-mark"><School size={23}/></span><span><b>delifora</b><small>RUANG LEMBAGA</small></span></Link><div className="skula-header-actions"><Link className="skula-icon-button" href="/dashboard/notifikasi" aria-label="Notifikasi"><Bell size={19}/></Link><button className="skula-icon-button" aria-label="Keluar" onClick={signOut}><LogOut size={19}/></button><span className="skula-avatar">{firstName.slice(0,1).toUpperCase()}</span></div></header>
+ <div className="skula-page">
+ {memberships.length>1&&<label className="skula-school-picker"><span>Pilih lembaga</span><select value={activeOrg} onChange={e=>setActiveOrg(Number(e.target.value))}>{memberships.map((m,i)=><option value={i} key={m.id}>{m.organization_name}</option>)}</select></label>}
+ {selected?<>
+ <section className="dashboard-hero"><div><span className="skula-kicker">RUANG KENDALI LEMBAGA</span><h1>{greeting()}, {firstName}</h1><p>{dateToday()}</p></div><span className="dashboard-hero-mark"><School size={28}/></span></section>
+ <section className="dashboard-institution"><div className="dashboard-institution-mark"><School size={21}/></div><div><small>LEMBAGA ANDA</small><b>{selected.organization_name}</b><span>{subscription?.planName||"Ruang kerja lembaga"}</span></div><ChevronRight size={19}/></section>
+ <section className="dashboard-section"><div className="dashboard-section-heading"><div><h2>Ringkasan lembaga</h2><p>Gambaran data utama lembaga Anda</p></div><span className="dashboard-live-dot">Data terkini</span></div>
+ {overviewLoading?<div className="dashboard-stat-grid">{[1,2,3,4].map(i=><div className="dashboard-stat skeleton" key={i}/>)}</div>:overview?<div className="dashboard-stat-grid">
+ <Link href="/dashboard/peserta-didik" className="dashboard-stat"><span className="dashboard-stat-icon blue"><GraduationCap size={19}/></span><small>Peserta didik</small><b>{overview.students}</b><span>Data siswa <ArrowUpRight size={13}/></span></Link>
+ <Link href="/dashboard/guru" className="dashboard-stat"><span className="dashboard-stat-icon teal"><Users size={19}/></span><small>Guru aktif</small><b>{overview.teachers}</b><span>Data guru <ArrowUpRight size={13}/></span></Link>
+ <Link href="/dashboard/data-kelas" className="dashboard-stat"><span className="dashboard-stat-icon violet"><School size={19}/></span><small>Kelas aktif</small><b>{overview.classes}</b><span>Data kelas <ArrowUpRight size={13}/></span></Link>
+ <Link href="/dashboard/mapel" className="dashboard-stat"><span className="dashboard-stat-icon amber"><BookOpen size={19}/></span><small>Mata pelajaran</small><b>{overview.subjects}</b><span>Data mapel <ArrowUpRight size={13}/></span></Link>
+ </div>:<div className="dashboard-inline-note">{overviewError}</div>}
+ </section>
+ <section className="dashboard-section"><div className="dashboard-section-heading"><div><h2>Aksi cepat</h2><p>Langsung ke pekerjaan yang sering dilakukan</p></div></div><div className="dashboard-shortcuts">{shortcuts.map(item=>{const Icon=item.icon;return <Link href={item.href} className="dashboard-shortcut" key={item.href}><span><Icon size={19}/></span><div><b>{item.title}</b><small>{item.description}</small></div><ChevronRight size={16}/></Link>;})}</div></section>
+ <section className="dashboard-section dashboard-schedule-section"><div className="dashboard-section-heading"><div><h2>Jadwal hari ini</h2><p>Agenda kegiatan belajar mengajar</p></div><Link href="/dashboard/jadwal">Lihat semua <ArrowUpRight size={14}/></Link></div>
+ {overviewLoading?<div className="dashboard-inline-note">Memuat jadwal...</div>:todaySchedule.length?<div className="dashboard-today-list">{todaySchedule.slice(0,5).map(s=><article className="dashboard-today-item" key={s.id}><time>{s.startTime.slice(0,5)}<small>{s.endTime.slice(0,5)}</small></time><div><b>{s.subjectName}</b><span>{s.gradeName} {s.className} · {s.teacherName}</span></div></article>)}</div>:<div className="dashboard-empty-agenda"><CalendarCheck size={22}/><b>Belum ada jadwal hari ini</b><span>Jadwal kegiatan akan muncul di sini secara otomatis.</span><Link href="/dashboard/jadwal">Atur jadwal <ChevronRight size={14}/></Link></div>}
+ </section>
+ <section className="skula-plan-card"><div className="skula-plan-icon"><Clock3 size={21}/></div><div className="skula-plan-copy"><small>PAKET LEMBAGA</small><b>{subscription?.planName||"Paket belum tersedia"}</b><span>{subscription?.status==="trial"?"Masa coba sampai "+formatDate(subscription.trialEndsAt):subscription?.status==="active"?"Aktif sampai "+formatDate(subscription.endsAt):"Lihat informasi paket lembaga"}</span></div>{subscription?.status==="trial"&&<span className="skula-days">{subscription.daysRemaining??0} hari lagi</span>}</section>
+ </>:<section className="skula-empty"><div className="skula-empty-icon"><School size={30}/></div><h2>Lembaga belum tersedia</h2><p>Akun ini belum terhubung dengan lembaga. Silakan hubungi pengelola untuk mendapatkan akses.</p></section>}
+ </div></main></WorkspaceFrame>;
 }
