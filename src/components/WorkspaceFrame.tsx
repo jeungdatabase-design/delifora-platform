@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, Database, QrCode, School } from "lucide-react";
+import { Home, Database, QrCode, School, CalendarDays } from "lucide-react";
 import type { ReactNode } from "react";
 
 const items = [
   { key: "home", label: "Beranda", short: "Beranda", href: "/dashboard", icon: Home },
   { key: "data", label: "Data Induk", short: "Data Induk", href: "/dashboard/data-induk", icon: Database },
+  { key: "schedule", label: "Jadwal", short: "Jadwal", href: "/dashboard/jadwal", icon: CalendarDays },
   { key: "attendance", label: "Absensi", short: "Absensi", href: "/dashboard/presensi/scan", icon: QrCode },
 ];
 
