@@ -26,10 +26,11 @@ export async function POST(req:NextRequest){
  const result=await db.transaction([
  db`SELECT set_config('app.neon_user_id',${user},true)`,
  db`SELECT private.df_has_org_permission(${user}::uuid,${org}::uuid,'teachers.manage') AS ok`,
- db`INSERT INTO public.df_teachers(organization_id,employee_number,full_name,gender,phone,email,employment_status) SELECT ${org}::uuid,NULLIF(${clean(b.employeeNumber)},''),${name},NULLIF(${clean(b.gender)},''),NULLIF(${clean(b.phone)},''),NULLIF(${clean(b.email)},''),COALESCE(NULLIF(${clean(b.employmentStatus)},''),'active') WHERE private.df_has_org_permission(${user}::uuid,${org}::uuid,'teachers.manage') RETURNING id`
+ db`INSERT INTO public.df_teachers(organization_id,employee_number,full_name,gender,phone,email,employment_status) SELECT ${org}::uuid,NULLIF(${clean(b.employeeNumber)},''),${name},NULLIF(${clean(b.gender)},''),NULLIF(${clean(b.phone)},''),NULLIF(${clean(b.email)},''),COALESCE(NULLIF(${clean(b.employmentStatus)},''),'active') WHERE private.df_has_org_permission(${user}::uuid,${org}::uuid,'teachers.manage') AND (SELECT count(*) FROM public.df_teachers WHERE organization_id=${org}::uuid) < COALESCE((SELECT NULLIF(limit_value->>'value','')::integer FROM private.df_get_org_entitlements(${org}::uuid) WHERE feature_code='limit.teachers' AND is_enabled),0) RETURNING id`
  ]);
  if(!result[1]?.[0]?.ok)return NextResponse.json({error:"Anda tidak memiliki izin mengelola data guru."},{status:403});
- return NextResponse.json({id:result[2][0]?.id,message:"Data guru berhasil ditambahkan."},{status:201});
+ if(!result[2]?.length)return NextResponse.json({error:"Batas guru pada paket lembaga telah tercapai atau fitur belum tersedia."},{status:403});
+ return NextResponse.json({id:result[2][0].id,message:"Data guru berhasil ditambahkan."},{status:201});
  }catch(e){const code=(e as {code?:string}).code;if(code==="23505")return NextResponse.json({error:"Nomor pegawai sudah digunakan."},{status:409});console.error("[teachers.post]",e);return NextResponse.json({error:"Data guru belum dapat disimpan."},{status:500});}
 }
 export async function PATCH(req:NextRequest){
