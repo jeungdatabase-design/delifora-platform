@@ -111,7 +111,7 @@ export async function POST(req: NextRequest) {
            COALESCE(NULLIF(${clean(body.studentStatus)}, ''), 'active')
          WHERE private.df_has_org_permission(
            ${uid}::uuid, ${org}::uuid, 'students.manage'
-         )
+         ) AND (SELECT count(*) FROM public.df_students WHERE organization_id=${org}::uuid) < COALESCE((SELECT NULLIF(limit_value->>'value','')::integer FROM private.df_get_org_entitlements(${org}::uuid) WHERE feature_code='limit.students' AND is_enabled),0)
          RETURNING id`
     ]);
 
@@ -122,7 +122,7 @@ export async function POST(req: NextRequest) {
       );
     }
     if (!rows.length) {
-      return NextResponse.json({ error: "Data belum dapat disimpan." }, { status: 500 });
+      return NextResponse.json({ error: "Batas peserta didik pada paket lembaga telah tercapai atau fitur belum tersedia." }, { status: 403 });
     }
 
     return NextResponse.json(
