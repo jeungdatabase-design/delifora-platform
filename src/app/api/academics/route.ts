@@ -17,7 +17,7 @@ export async function GET(req:NextRequest){
  db`SELECT id,full_name AS "fullName",student_number AS "studentNumber" FROM public.df_students WHERE organization_id=${org}::uuid AND student_status='active' ORDER BY full_name LIMIT 1000`,
  db`SELECT id,full_name AS "fullName" FROM public.df_teachers WHERE organization_id=${org}::uuid AND employment_status='active' ORDER BY full_name`,
  db`SELECT student_id AS "studentId",academic_year_id AS "academicYearId" FROM public.df_enrollments WHERE organization_id=${org}::uuid AND enrollment_status='active'`,
- db`SELECT id,code,name,category,is_active AS "isActive" FROM public.df_subjects WHERE organization_id=${org}::uuid ORDER BY is_active DESC,name`
+ db`SELECT id,name,category,is_active AS "isActive" FROM public.df_subjects WHERE organization_id=${org}::uuid ORDER BY is_active DESC,name`
  ]);
  if(!access[0]?.ok)return NextResponse.json({error:"Akses lembaga ditolak."},{status:403});
  return NextResponse.json({years,grades,classrooms:classes,students,teachers,enrollments,subjects},{headers:{"Cache-Control":"no-store"}});
