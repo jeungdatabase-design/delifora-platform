@@ -26,7 +26,7 @@ export async function POST(req: NextRequest) {
       db`SELECT set_config('app.neon_user_id', ${uid}, true)`,
       db`SELECT private.df_has_org_permission(${uid}::uuid, ${org}::uuid, 'students.manage') AS ok`,
       db`SELECT id FROM public.df_students WHERE id = ${studentId}::uuid AND organization_id = ${org}::uuid AND student_status = 'active' AND NULLIF(btrim(national_student_number), '') IS NOT NULL`,
-      db`UPDATE public.df_student_qr_tokens SET revoked_at = now() WHERE organization_id = ${org}::uuid AND student_id = ${studentId}::uuid AND revoked_at IS NULL AND private.df_has_org_permission(${uid}::uuid, ${org}::uuid, 'students.manage')`,
+      db`UPDATE public.df_student_qr_tokens SET revoked_at = now() WHERE organization_id = ${org}::uuid AND student_id = ${studentId}::uuid AND revoked_at IS NULL AND private.df_has_org_permission(${uid}::uuid, ${org}::uuid, 'students.manage') AND EXISTS (SELECT 1 FROM public.df_students WHERE id = ${studentId}::uuid AND organization_id = ${org}::uuid AND student_status = 'active' AND NULLIF(btrim(national_student_number), '') IS NOT NULL)`,
       db`INSERT INTO public.df_student_qr_tokens (organization_id, student_id, token_hash, created_by)
          SELECT ${org}::uuid, ${studentId}::uuid, ${tokenHash}, ${uid}::uuid
          WHERE private.df_has_org_permission(${uid}::uuid, ${org}::uuid, 'students.manage')
