@@ -14,7 +14,8 @@ function dateToday(){return new Intl.DateTimeFormat("id-ID",{weekday:"long",day:
 function formatDate(v:string|null){return v?new Intl.DateTimeFormat("id-ID",{day:"numeric",month:"long",year:"numeric"}).format(new Date(v)):"—";}
 function dayNumber(){const d=new Date().getDay();return d===0?7:d;}
 const apps=[
- {title:"Data Induk",subtitle:"Siswa, guru & kelas",href:"/dashboard/data-induk",icon:Database,tone:"blue",ready:true},
+ {title:"Data Induk",subtitle:"Data utama lembaga",href:"/dashboard/data-induk",icon:Database,tone:"blue",ready:true},
+ {title:"Kelola Rombel",subtitle:"Kelas & penempatan siswa",href:"/dashboard/data-kelas",icon:School,tone:"cyan",ready:true},
  {title:"CBT",subtitle:"Ujian berbasis komputer",href:"",icon:BrainCircuit,tone:"violet",ready:false},
  {title:"RDM",subtitle:"Rapor digital madrasah",href:"",icon:ClipboardList,tone:"emerald",ready:false},
  {title:"Modul Ajar",subtitle:"Perangkat pembelajaran",href:"",icon:NotebookPen,tone:"plum",ready:false},
