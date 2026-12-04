@@ -12,7 +12,7 @@ export async function GET(req:NextRequest){
    db`SELECT set_config('app.neon_user_id',${user},true)`,
    db`SELECT private.df_is_org_member(${user}::uuid,${org}::uuid) AS ok`,
    db`SELECT id,name,start_date AS "startDate",end_date AS "endDate",is_active AS "isActive" FROM public.df_academic_years WHERE organization_id=${org}::uuid ORDER BY start_date DESC`,
-   db`SELECT id,name,academic_year_id AS "academicYearId" FROM public.df_classrooms WHERE organization_id=${org}::uuid AND is_active ORDER BY name`,
+   db`SELECT c.id,c.name,c.academic_year_id AS "academicYearId",g.name AS "gradeName" FROM public.df_classrooms c JOIN public.df_grade_levels g ON g.id=c.grade_level_id WHERE c.organization_id=${org}::uuid AND c.is_active ORDER BY g.sort_order,c.name`,
    db`SELECT id,name,code FROM public.df_subjects WHERE organization_id=${org}::uuid AND is_active ORDER BY name`,
    db`SELECT id,full_name AS "fullName" FROM public.df_teachers WHERE organization_id=${org}::uuid AND employment_status='active' ORDER BY full_name`,
    db`SELECT s.id,s.day_of_week AS "dayOfWeek",s.start_time::text AS "startTime",s.end_time::text AS "endTime",s.room_label AS "roomLabel",s.notes,s.classroom_id AS "classroomId",c.name AS "className",g.name AS "gradeName",s.subject_id AS "subjectId",sub.name AS "subjectName",s.teacher_id AS "teacherId",t.full_name AS "teacherName",s.academic_year_id AS "academicYearId" FROM public.df_class_schedules s JOIN public.df_classrooms c ON c.id=s.classroom_id JOIN public.df_grade_levels g ON g.id=c.grade_level_id JOIN public.df_subjects sub ON sub.id=s.subject_id JOIN public.df_teachers t ON t.id=s.teacher_id WHERE s.organization_id=${org}::uuid AND s.is_active ORDER BY s.day_of_week,s.start_time,c.name`
