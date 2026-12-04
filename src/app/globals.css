@@ -795,3 +795,24 @@
   .student-modal-head,.qr-modal-actions,.qr-security-note{display:none!important}
 }
 @media(max-width:700px){.qr-modal{border-radius:22px 22px 0 0!important}.student-qr-card{max-width:300px}.qr-modal-actions button{min-height:46px}}
+
+
+/* Subject list: mobile-friendly stacked rows */
+@media(max-width:700px){
+  .subjects-table-wrap{overflow:visible!important;width:100%!important}
+  .subjects-table{display:block!important;width:100%!important;border-collapse:separate!important}
+  .subjects-table thead{display:none!important}
+  .subjects-table tbody{display:grid!important;gap:10px!important}
+  .subjects-table tbody tr{display:grid!important;grid-template-columns:1fr 1fr!important;gap:0 12px!important;padding:10px 12px!important;border:1px solid #e7edf5!important;border-radius:12px!important;background:#fff!important}
+  .subjects-table tbody td{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;min-width:0!important;padding:9px 0!important;border-bottom:1px solid #f0f3f8!important;font-size:12px!important;text-align:right!important}
+  .subjects-table tbody td:nth-child(2){grid-column:1/-1!important;grid-row:1!important;font-size:14px!important;font-weight:700!important;color:#071b4a!important;text-align:left!important;justify-content:flex-start!important}
+  .subjects-table tbody td:nth-child(1){grid-column:1/-1!important;grid-row:2!important;justify-content:flex-start!important;color:#8793a6!important;font-size:10px!important;border-bottom:0!important;padding:3px 0 7px!important}
+  .subjects-table tbody td:nth-child(1)::before{content:"Nomor";font-weight:600}
+  .subjects-table tbody td:nth-child(3){grid-column:1!important;grid-row:3!important;text-align:left!important;justify-content:flex-start!important}
+  .subjects-table tbody td:nth-child(3)::before{content:"Kelompok";font-weight:600;color:#8793a6}
+  .subjects-table tbody td:nth-child(4){grid-column:2!important;grid-row:3!important;justify-content:flex-end!important}
+  .subjects-table tbody td:nth-child(4)::before{content:"Status";font-weight:600;color:#8793a6}
+  .subjects-table tbody td:nth-child(5){grid-column:1/-1!important;grid-row:4!important;display:flex!important;flex-wrap:wrap!important;justify-content:flex-start!important;gap:8px!important;border-bottom:0!important;padding-top:10px!important}
+  .subjects-table tbody td:nth-child(5) button{min-height:40px!important;padding:9px 12px!important;font-size:12px!important}
+  .subjects-table tbody td[colspan]{display:block!important;grid-column:1/-1!important;text-align:center!important;padding:18px 8px!important;border:0!important}
+}
