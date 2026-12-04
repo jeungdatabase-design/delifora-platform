@@ -1042,3 +1042,10 @@
 .data-induk-tab-panel h2{margin:0;color:#10244a}
 .data-induk-tab-panel p{margin:0 0 5px}
 @media(max-width:420px){.data-induk-tabs{gap:3px;padding:4px}.data-induk-tabs button{font-size:10px;gap:3px;padding:10px 2px}.data-induk-tabs button svg{width:14px;height:14px}}
+
+/* Horizontal swipe transitions for Data Induk tabs */
+.data-induk-slide{animation:dataIndukSlide .24s cubic-bezier(.2,.75,.25,1) both;transform-origin:center}
+@keyframes dataIndukSlide{from{opacity:.35;transform:translateX(22px)}to{opacity:1;transform:translateX(0)}}
+.data-induk-tabs button{touch-action:manipulation;transition:background .18s ease,color .18s ease,transform .18s ease}
+.data-induk-tabs button:active{transform:scale(.97)}
+@media(prefers-reduced-motion:reduce){.data-induk-slide{animation:none!important}}
