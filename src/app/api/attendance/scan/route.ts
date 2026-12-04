@@ -73,7 +73,7 @@ export async function POST(req: NextRequest) {
         status='present',check_in=COALESCE(public.df_student_attendance.check_in,EXCLUDED.check_in),
         marked_by=EXCLUDED.marked_by,updated_at=now() RETURNING id`]);
     await db.transaction([db`SELECT set_config('app.neon_user_id', ${uid}, true)`, db`UPDATE public.df_student_qr_tokens SET last_used_at=now()
-      WHERE organization_id=${org}::uuid AND token_hash=${tokenHash} AND revoked_at IS NULL`;
+      WHERE organization_id=${org}::uuid AND token_hash=${tokenHash} AND revoked_at IS NULL`]);
     if (!saved.length) return NextResponse.json({ error: "Presensi siswa gagal disimpan." }, { status: 500 });
     return NextResponse.json({ success: true, personType: "student", person: { id: student.studentId, fullName: student.fullName,
       studentNumber: student.studentNumber }, className: [student.gradeName,student.className].filter(Boolean).join(" "),
