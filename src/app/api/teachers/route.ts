@@ -26,7 +26,7 @@ export async function POST(req:NextRequest){
  const result=await db.transaction([
  db`SELECT set_config('app.neon_user_id',${user},true)`,
  db`SELECT private.df_has_org_permission(${user}::uuid,${org}::uuid,'teachers.manage') AS ok`,
- db`INSERT INTO public.df_teachers(organization_id,employee_number,full_name,gender,phone,email,employment_status) VALUES(${org}::uuid,NULLIF(${clean(b.employeeNumber)},''),${name},NULLIF(${clean(b.gender)},''),NULLIF(${clean(b.phone)},''),NULLIF(${clean(b.email)},''),COALESCE(NULLIF(${clean(b.employmentStatus)},''),'active')) RETURNING id`
+ db`INSERT INTO public.df_teachers(organization_id,employee_number,full_name,gender,phone,email,employment_status) SELECT ${org}::uuid,NULLIF(${clean(b.employeeNumber)},''),${name},NULLIF(${clean(b.gender)},''),NULLIF(${clean(b.phone)},''),NULLIF(${clean(b.email)},''),COALESCE(NULLIF(${clean(b.employmentStatus)},''),'active') WHERE private.df_has_org_permission(${user}::uuid,${org}::uuid,'teachers.manage') RETURNING id`
  ]);
  if(!result[1]?.[0]?.ok)return NextResponse.json({error:"Anda tidak memiliki izin mengelola data guru."},{status:403});
  return NextResponse.json({id:result[2][0]?.id,message:"Data guru berhasil ditambahkan."},{status:201});
@@ -40,7 +40,7 @@ export async function PATCH(req:NextRequest){
  const result=await db.transaction([
  db`SELECT set_config('app.neon_user_id',${user},true)`,
  db`SELECT private.df_has_org_permission(${user}::uuid,${org}::uuid,'teachers.manage') AS ok`,
- db`UPDATE public.df_teachers SET employee_number=NULLIF(${clean(b.employeeNumber)},''),full_name=${name},gender=NULLIF(${clean(b.gender)},''),phone=NULLIF(${clean(b.phone)},''),email=NULLIF(${clean(b.email)},''),employment_status=COALESCE(NULLIF(${clean(b.employmentStatus)},''),'active'),updated_at=now() WHERE id=${id}::uuid AND organization_id=${org}::uuid RETURNING id`
+ db`UPDATE public.df_teachers SET employee_number=NULLIF(${clean(b.employeeNumber)},''),full_name=${name},gender=NULLIF(${clean(b.gender)},''),phone=NULLIF(${clean(b.phone)},''),email=NULLIF(${clean(b.email)},''),employment_status=COALESCE(NULLIF(${clean(b.employmentStatus)},''),'active'),updated_at=now() WHERE id=${id}::uuid AND organization_id=${org}::uuid AND private.df_has_org_permission(${user}::uuid,${org}::uuid,'teachers.manage') RETURNING id`
  ]);
  if(!result[1]?.[0]?.ok)return NextResponse.json({error:"Anda tidak memiliki izin mengelola data guru."},{status:403});
  if(!result[2]?.length)return NextResponse.json({error:"Data guru tidak ditemukan."},{status:404});
