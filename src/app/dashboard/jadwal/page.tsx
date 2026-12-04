@@ -40,10 +40,10 @@ export default function SchedulePage(){
  <label>Nama guru<select required value={teacher} onChange={e=>setTeacher(e.target.value)}><option value="">Pilih guru</option>{teachers.map(x=><option key={x.id} value={x.id}>{x.fullName}</option>)}</select></label>
  <div className="schedule-bulk-entries" style={{gridColumn:"1/-1"}}>
  <div className="schedule-list-head"><div><h3>Pilih kelas</h3><p className="school-footnote">Centang semua kelas yang diajar guru ini. Setiap kelas akan memiliki pengaturan hari, mata pelajaran, dan jam sendiri.</p></div></div>
- <div className="schedule-class-checks" style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(145px,1fr))",gap:9,marginTop:12}}>
- {formRooms.map(c=><label key={c.id} style={{display:"flex",alignItems:"center",gap:9,padding:"11px 12px",border:"1px solid var(--border,#e5e7eb)",borderRadius:12,cursor:"pointer"}}>
- <input type="checkbox" checked={entries.some(x=>x.classroom===c.id)} onChange={e=>toggleClass(c.id,e.target.checked)} disabled={busy||!!editing}/>
- <span><b>{c.gradeName} {c.name}</b></span></label>)}
+ <div className="schedule-class-checks" style={{display:"grid",gridTemplateColumns:"repeat(3,minmax(0,1fr))",gap:8,marginTop:12}}>
+ {formRooms.map(c=><label key={c.id} style={{display:"flex",flexDirection:"row",alignItems:"center",justifyContent:"flex-start",gap:7,minWidth:0,padding:"10px 8px",border:"1px solid var(--border,#e5e7eb)",borderRadius:10,cursor:"pointer",fontSize:14}}>
+ <input type="checkbox" checked={entries.some(x=>x.classroom===c.id)} onChange={e=>toggleClass(c.id,e.target.checked)} disabled={busy||!!editing} style={{width:18,height:18,minWidth:18,margin:0,flex:"0 0 18px",accentColor:"#1677ff"}}/>
+ <span style={{whiteSpace:"nowrap",fontWeight:700}}>{c.gradeName} {c.name}</span></label>)}
  </div>
  {entries.length>0&&<div style={{marginTop:18}}><h3>Keterangan jam setiap kelas</h3>
  {entries.map((x,i)=><div key={x.key} className="schedule-entry-row" style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(135px,1fr))",gap:10,padding:14,marginTop:10,border:"1px solid var(--border,#e5e7eb)",borderRadius:14}}>
