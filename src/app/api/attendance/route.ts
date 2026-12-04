@@ -15,7 +15,7 @@ export async function GET(req:NextRequest){
  if(!org)return NextResponse.json({error:"Lembaga belum dipilih."},{status:400});
  const [,access,years,classes,teachers,students,studentRecords,teacherRecords,monthly]=await db.transaction([
  db`SELECT set_config('app.neon_user_id',${user},true)`,
- db`SELECT private.df_is_org_member(${user}::uuid,${org}::uuid) AS ok`,
+ db`SELECT private.df_is_org_member(${user}::uuid,${org}::uuid) AS ok, private.df_org_has_feature(${org}::uuid,'module.attendance') AS feature`,
  db`SELECT id,name,is_active AS "isActive" FROM public.df_academic_years WHERE organization_id=${org}::uuid ORDER BY start_date DESC`,
  db`SELECT c.id,c.name,g.name AS "gradeName",c.academic_year_id AS "academicYearId" FROM public.df_classrooms c JOIN public.df_grade_levels g ON g.id=c.grade_level_id WHERE c.organization_id=${org}::uuid AND c.is_active ORDER BY g.sort_order,c.name`,
  db`SELECT id,full_name AS "fullName",employee_number AS "employeeNumber" FROM public.df_teachers WHERE organization_id=${org}::uuid AND employment_status='active' AND (${kind} <> 'students') ORDER BY full_name`,
@@ -25,6 +25,7 @@ export async function GET(req:NextRequest){
  db`SELECT status,count(*)::int AS total FROM public.df_student_attendance WHERE organization_id=${org}::uuid AND attendance_date>=date_trunc('month',CURRENT_DATE)::date GROUP BY status`
  ]);
  if(!access[0]?.ok)return NextResponse.json({error:"Akses lembaga ditolak."},{status:403});
+ if(!access[0]?.feature)return NextResponse.json({error:"Modul presensi tidak termasuk paket lembaga ini."},{status:403});
  return NextResponse.json({years,classes,teachers,students,studentRecords,teacherRecords,monthly},{headers:{"Cache-Control":"no-store"}});
  }catch(e){console.error("[attendance.get]",e);return NextResponse.json({error:"Data presensi gagal dimuat."},{status:500});}
 }
@@ -37,7 +38,7 @@ export async function POST(req:NextRequest){
  const payload=JSON.stringify(b.entries.map((x:any)=>({id:clean(x.id),status:clean(x.status),checkIn:clean(x.checkIn),checkOut:clean(x.checkOut),notes:clean(x.notes)})));
  const result=await db.transaction([
  db`SELECT set_config('app.neon_user_id',${user},true)`,
- db`SELECT private.df_has_org_permission(${user}::uuid,${org}::uuid,'attendance.manage') AS ok`,
+ db`SELECT private.df_has_org_permission(${user}::uuid,${org}::uuid,'attendance.manage') AS ok, private.df_org_has_feature(${org}::uuid,'module.attendance') AS feature`,
  ...(kind==="students"?[
  db`INSERT INTO public.df_student_attendance(organization_id,academic_year_id,classroom_id,student_id,attendance_date,status,check_in,notes,marked_by)
  SELECT ${org}::uuid,${clean(b.academicYearId)}::uuid,${clean(b.classroomId)}::uuid,x.id,${date}::date,x.status,NULLIF(x."checkIn", '')::time,NULLIF(x.notes,''),${user}::uuid
@@ -55,6 +56,7 @@ export async function POST(req:NextRequest){
  ])
  ]);
  if(!result[1]?.[0]?.ok)return NextResponse.json({error:"Anda tidak memiliki izin mengelola presensi."},{status:403});
+ if(!result[1]?.[0]?.feature)return NextResponse.json({error:"Modul presensi tidak termasuk paket lembaga ini."},{status:403});
  const saved=result[2]||[];if(!saved.length)return NextResponse.json({error:"Tidak ada presensi yang tersimpan. Pastikan siswa sudah masuk rombel atau guru masih aktif."},{status:400});
  return NextResponse.json({saved:saved.length,message:saved.length+" data presensi berhasil disimpan."},{status:200});
  }catch(e){console.error("[attendance.post]",e);return NextResponse.json({error:"Presensi belum dapat disimpan. Periksa data dan coba kembali."},{status:500});}
