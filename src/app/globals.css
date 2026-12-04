@@ -877,3 +877,19 @@
   .workspace-main .subjects-table tbody td:nth-child(5) button{display:inline-flex!important;min-height:40px!important;padding:9px 12px!important;font-size:12px!important}
   .workspace-main .subjects-table tbody td[colspan]{display:block!important;grid-column:1/-1!important;text-align:center!important;padding:18px 8px!important;border:0!important}
 }
+
+/* Academic classroom list: responsive table on desktop and cards on mobile */
+.academic-class-list-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;color:#17233d;font-size:13px}
+.academic-class-list-head span{font-size:11px;color:#71809b;background:#f2f6fc;border-radius:20px;padding:5px 9px}
+.academic-class-mobile{display:none}
+@media(max-width:700px){
+ .workspace-main .academic-class-table{display:none!important}
+ .academic-class-mobile{display:grid!important;gap:9px}
+ .academic-class-card{padding:14px;border:1px solid #e5eaf2;border-radius:13px;background:#fff}
+ .academic-class-card>div{display:flex;align-items:center;justify-content:space-between;gap:10px}
+ .academic-class-card>div span{font-size:11px;color:#1769d2;font-weight:700;background:#eaf2ff;padding:5px 9px;border-radius:20px}
+ .academic-class-card>div strong{font-size:16px;color:#071b4a}
+ .academic-class-card p{margin:10px 0 5px;font-size:12px;color:#64748b}
+ .academic-class-card small{font-size:11px;color:#8793a6}
+ .academic-class-empty{padding:20px 12px;text-align:center;border:1px dashed #dce4ef;border-radius:12px;color:#8793a6;font-size:12px}
+}
