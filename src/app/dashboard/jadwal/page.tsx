@@ -14,7 +14,7 @@ const newEntry=(classroom=""):Entry=>({key:Math.random().toString(36).slice(2),d
 export default function SchedulePage(){
  const router=useRouter();
  const [org,setOrg]=useState("");const [years,setYears]=useState<Year[]>([]);const [rooms,setRooms]=useState<Room[]>([]);const [subjects,setSubjects]=useState<Subject[]>([]);const [teachers,setTeachers]=useState<Teacher[]>([]);const [items,setItems]=useState<Schedule[]>([]);
- const [year,setYear]=useState("");const [formYear,setFormYear]=useState("");const [filterDay,setFilterDay]=useState("all");const [teacher,setTeacher]=useState("");const [entries,setEntries]=useState<Entry[]>([newEntry()]);const [editing,setEditing]=useState("");
+ const [year,setYear]=useState("");const [formYear,setFormYear]=useState("");const [filterDay,setFilterDay]=useState("all");const [teacher,setTeacher]=useState("");const [entries,setEntries]=useState<Entry[]>([]);const [editing,setEditing]=useState("");
  const [busy,setBusy]=useState(false);const [loading,setLoading]=useState(true);const [notice,setNotice]=useState("");
  async function load(id:string){const r=await fetch("/api/schedules?organizationId="+encodeURIComponent(id),{cache:"no-store"});const d=await r.json();if(!r.ok)throw new Error(d.error||"Jadwal belum dapat dimuat.");setYears(d.years||[]);setRooms(d.classrooms||[]);setSubjects(d.subjects||[]);setTeachers(d.teachers||[]);setItems(d.schedules||[]);const active=d.years?.find((x:Year)=>x.isActive)?.id||d.years?.[0]?.id||"";setYear(v=>v||active);setFormYear(v=>v||active);setTeacher(v=>v||d.teachers?.[0]?.id||"");}
  useEffect(()=>{let live=true;(async()=>{try{const r=await fetch("/api/platform/session",{cache:"no-store"});if(!r.ok){router.replace("/");return;}const d=await r.json(),m=d.memberships?.[0];if(!m){router.replace("/");return;}if(live){setOrg(m.organization_id);await load(m.organization_id);}}catch(e){setNotice(e instanceof Error?e.message:"Gagal memuat jadwal.");}finally{if(live)setLoading(false);}})();return()=>{live=false}},[router]);
@@ -22,7 +22,7 @@ export default function SchedulePage(){
  const formRooms=rooms.filter(x=>x.academicYearId===formYear);
  function update(key:string,patch:Partial<Entry>){setEntries(v=>v.map(x=>x.key===key?{...x,...patch}:x));}
  function toggleClass(classroom:string,checked:boolean){setEntries(v=>checked?[...v,newEntry(classroom)]:v.filter(x=>x.classroom!==classroom));}
- function reset(){setEditing("");setEntries([newEntry()]);}
+ function reset(){setEditing("");setEntries([]);}
  function beginEdit(x:Schedule){setEditing(x.id);setFormYear(x.academicYearId);setTeacher(x.teacherId);setEntries([{key:"edit",day:String(x.dayOfWeek),classroom:x.classroomId,subject:x.subjectId,start:x.startTime.slice(0,5),end:x.endTime.slice(0,5),notes:x.notes||""}]);setNotice("Mode edit: ubah jadwal lalu simpan.");window.scrollTo({top:0,behavior:"smooth"});}
  async function save(e:FormEvent){e.preventDefault();if(!teacher||!formYear||!entries.length){setNotice("Pilih tahun ajaran, guru, dan minimal satu kelas.");return;}for(const x of entries){if(!x.classroom||!x.subject||!x.day||!x.start||!x.end||x.end<=x.start){setNotice("Lengkapi mapel, hari, dan jam setiap kelas. Jam selesai harus setelah jam mulai.");return;}}
   setBusy(true);setNotice("");let ok=0;const failed:string[]=[];
