@@ -21,7 +21,7 @@ export async function POST(req: NextRequest) {
       db`SELECT id FROM public.df_teachers WHERE id=${teacherId}::uuid AND organization_id=${org}::uuid AND employment_status='active' AND NULLIF(btrim(employee_number), '') IS NOT NULL`,
       db`UPDATE public.df_teacher_qr_tokens SET revoked_at=now()
          WHERE organization_id=${org}::uuid AND teacher_id=${teacherId}::uuid AND revoked_at IS NULL
-           AND private.df_has_org_permission(${uid}::uuid, ${org}::uuid, 'teachers.manage')`,
+           AND private.df_has_org_permission(${uid}::uuid, ${org}::uuid, 'teachers.manage') AND EXISTS(SELECT 1 FROM public.df_teachers WHERE id=${teacherId}::uuid AND organization_id=${org}::uuid AND employment_status='active' AND NULLIF(btrim(employee_number), '') IS NOT NULL)`,
       db`INSERT INTO public.df_teacher_qr_tokens(organization_id,teacher_id,token_hash,created_by)
          SELECT ${org}::uuid,${teacherId}::uuid,${tokenHash},${uid}::uuid
          WHERE private.df_has_org_permission(${uid}::uuid,${org}::uuid,'teachers.manage')
