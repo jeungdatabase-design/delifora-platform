@@ -20,9 +20,10 @@ export async function POST(req: NextRequest) {
     const tokenHash = createHash("sha256").update(token).digest("hex");
     const [, permission] = await db.transaction([
       db`SELECT set_config('app.neon_user_id', ${uid}, true)`,
-      db`SELECT private.df_has_org_permission(${uid}::uuid, ${org}::uuid, 'attendance.manage') AS ok`
+      db`SELECT private.df_has_org_permission(${uid}::uuid, ${org}::uuid, 'attendance.manage') AS ok, private.df_org_has_feature(${org}::uuid, 'module.attendance') AS feature`
     ]);
     if (!permission[0]?.ok) return NextResponse.json({ error: "Hanya Admin Sekolah yang dapat mengoperasikan scanner presensi." }, { status: 403 });
+    if (!permission[0]?.feature) return NextResponse.json({ error: "Modul presensi tidak termasuk paket lembaga ini." }, { status: 403 });
 
     const [, teacherRows] = await db.transaction([db`SELECT set_config('app.neon_user_id', ${uid}, true)`, db`SELECT t.id AS "teacherId", t.full_name AS "fullName", t.employee_number AS "employeeNumber"
       FROM public.df_teacher_qr_tokens q JOIN public.df_teachers t ON t.id=q.teacher_id
