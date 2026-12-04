@@ -2,12 +2,16 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, Database, QrCode, School, CalendarDays, BookOpen } from "lucide-react";
+import { Home, Database, QrCode, School, CalendarDays, BookOpen, Users, GraduationCap } from "lucide-react";
 import type { ReactNode } from "react";
 
 const items = [
   { key: "home", label: "Beranda", short: "Beranda", href: "/dashboard", icon: Home },
   { key: "data", label: "Data Induk", short: "Data Induk", href: "/dashboard/data-induk", icon: Database },
+  { key: "academic", label: "Akademik", short: "Akademik", href: "/dashboard/akademik", icon: BookOpen },
+  { key: "classes", label: "Data Kelas", short: "Kelas", href: "/dashboard/data-kelas", icon: School },
+  { key: "students", label: "Data Siswa", short: "Siswa", href: "/dashboard/peserta-didik", icon: GraduationCap },
+  { key: "teachers", label: "Data Guru", short: "Guru", href: "/dashboard/guru", icon: Users },
   { key: "schedule", label: "Jadwal", short: "Jadwal", href: "/dashboard/jadwal", icon: CalendarDays },
   { key: "subjects", label: "Mata Pelajaran", short: "Mapel", href: "/dashboard/mapel", icon: BookOpen },
   { key: "attendance", label: "Absensi", short: "Absensi", href: "/dashboard/presensi/scan", icon: QrCode },
