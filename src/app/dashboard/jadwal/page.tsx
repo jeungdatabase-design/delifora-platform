@@ -4,7 +4,7 @@ import {useRouter} from "next/navigation";
 import {ArrowLeft,CalendarDays,Plus,Trash2,Clock,BookOpen,Users,LoaderCircle} from "lucide-react";
 import WorkspaceFrame from "@/components/WorkspaceFrame";
 type Year={id:string;name:string;isActive:boolean};
-type Room={id:string;name:string;academicYearId:string};
+type Room={id:string;name:string;academicYearId:string;gradeName:string};
 type Subject={id:string;name:string;code:string};
 type Teacher={id:string;fullName:string};
 type Schedule={id:string;dayOfWeek:number;startTime:string;endTime:string;roomLabel:string|null;notes:string|null;classroomId:string;className:string;gradeName:string;subjectId:string;subjectName:string;teacherId:string;teacherName:string;academicYearId:string};
