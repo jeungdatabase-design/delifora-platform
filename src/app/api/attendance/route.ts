@@ -42,14 +42,14 @@ export async function POST(req:NextRequest){
  db`INSERT INTO public.df_student_attendance(organization_id,academic_year_id,classroom_id,student_id,attendance_date,status,check_in,notes,marked_by)
  SELECT ${org}::uuid,${clean(b.academicYearId)}::uuid,${clean(b.classroomId)}::uuid,x.id,${date}::date,x.status,NULLIF(x."checkIn", '')::time,NULLIF(x.notes,''),${user}::uuid
  FROM jsonb_to_recordset(${payload}::jsonb) AS x(id uuid,status text,"checkIn" text,"checkOut" text,notes text)
- WHERE EXISTS(SELECT 1 FROM public.df_enrollments e WHERE e.organization_id=${org}::uuid AND e.academic_year_id=${clean(b.academicYearId)}::uuid AND e.classroom_id=${clean(b.classroomId)}::uuid AND e.student_id=x.id AND e.enrollment_status='active')
+ WHERE EXISTS(SELECT 1 FROM public.df_enrollments e WHERE e.organization_id=${org}::uuid AND e.academic_year_id=${clean(b.academicYearId)}::uuid AND e.classroom_id=${clean(b.classroomId)}::uuid AND e.student_id=x.id AND e.enrollment_status='active') AND private.df_has_org_permission(${user}::uuid,${org}::uuid,'attendance.manage')
  ON CONFLICT(organization_id,student_id,attendance_date) DO UPDATE SET classroom_id=EXCLUDED.classroom_id,academic_year_id=EXCLUDED.academic_year_id,status=EXCLUDED.status,check_in=EXCLUDED.check_in,notes=EXCLUDED.notes,marked_by=EXCLUDED.marked_by,updated_at=now()
  RETURNING id`
  ]:[
  db`INSERT INTO public.df_teacher_attendance(organization_id,teacher_id,attendance_date,status,check_in,check_out,notes,marked_by)
  SELECT ${org}::uuid,x.id,${date}::date,x.status,NULLIF(x."checkIn",'')::time,NULLIF(x."checkOut",'')::time,NULLIF(x.notes,''),${user}::uuid
  FROM jsonb_to_recordset(${payload}::jsonb) AS x(id uuid,status text,"checkIn" text,"checkOut" text,notes text)
- WHERE EXISTS(SELECT 1 FROM public.df_teachers t WHERE t.organization_id=${org}::uuid AND t.id=x.id AND t.employment_status='active')
+ WHERE EXISTS(SELECT 1 FROM public.df_teachers t WHERE t.organization_id=${org}::uuid AND t.id=x.id AND t.employment_status='active') AND private.df_has_org_permission(${user}::uuid,${org}::uuid,'attendance.manage')
  ON CONFLICT(organization_id,teacher_id,attendance_date) DO UPDATE SET status=EXCLUDED.status,check_in=EXCLUDED.check_in,check_out=EXCLUDED.check_out,notes=EXCLUDED.notes,marked_by=EXCLUDED.marked_by,updated_at=now()
  RETURNING id`
  ])
