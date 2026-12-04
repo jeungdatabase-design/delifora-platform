@@ -6,7 +6,7 @@ import WorkspaceFrame from "@/components/WorkspaceFrame";
 
 const sections = [
   { title: "Akademik", description: "Pengaturan dan periode tahun ajaran lembaga.", href: "/dashboard/akademik", icon: BookOpen, tone: "violet", note: "Tahun ajaran" },
-  { title: "Kelola Rombel", description: "Kelola rombongan belajar dan tempatkan siswa ke kelas.", href: "/dashboard/data-kelas", icon: School, tone: "blue", note: "Rombongan belajar" },
+  { title: "Data Kelas", description: "Kelola rombongan belajar dan tempatkan siswa ke kelas.", href: "/dashboard/data-kelas", icon: School, tone: "blue", note: "Rombongan belajar" },
   { title: "Data Siswa", description: "Biodata, nomor induk, dan status peserta didik.", href: "/dashboard/peserta-didik", icon: GraduationCap, tone: "blue", note: "Data siswa" },
   { title: "Data Guru", description: "Biodata dan status guru serta tenaga kependidikan.", href: "/dashboard/guru", icon: Users, tone: "teal", note: "Data pendidik" },
 ];
