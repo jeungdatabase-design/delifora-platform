@@ -8,7 +8,8 @@ import type { ReactNode } from "react";
 const items = [
   { key: "home", label: "Beranda", short: "Beranda", href: "/dashboard", icon: Home },
   { key: "data", label: "Data Induk", short: "Data Induk", href: "/dashboard/data-induk", icon: Database },
-  { key: "schedule", label: "Jadwal", short: "Jadwal", href: "/dashboard/jadwal", icon: CalendarDays },\n  { key: "subjects", label: "Mata Pelajaran", short: "Mapel", href: "/dashboard/mapel", icon: BookOpen },
+  { key: "schedule", label: "Jadwal", short: "Jadwal", href: "/dashboard/jadwal", icon: CalendarDays },
+  { key: "subjects", label: "Mata Pelajaran", short: "Mapel", href: "/dashboard/mapel", icon: BookOpen },
   { key: "attendance", label: "Absensi", short: "Absensi", href: "/dashboard/presensi/scan", icon: QrCode },
 ];
 
