@@ -994,3 +994,41 @@
  .dashboard-section{margin-top:22px}
  .dashboard-institution{padding:14px;border-radius:16px}
 }
+
+/* Delifora modular app launcher — premium school ecosystem */
+.dashboard-app-launcher{margin-top:25px}
+.dashboard-app-count{font-size:10px;font-weight:750;color:#1769df;background:#eaf2ff;border-radius:30px;padding:6px 10px;white-space:nowrap}
+.dashboard-app-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 9px}
+.dashboard-app-tile{position:relative;min-width:0;min-height:126px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:7px;padding:13px 5px 10px;border:1px solid #edf0f6;border-radius:17px;background:linear-gradient(155deg,#fff 0%,#fcfdff 100%);text-align:center;text-decoration:none;box-shadow:0 5px 16px rgba(19,43,82,.035);transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+.dashboard-app-tile:active{transform:scale(.965);box-shadow:0 2px 8px rgba(19,43,82,.06)}
+.dashboard-app-tile>b{font-size:11px;line-height:1.2;color:#1a2b4b;font-weight:750}
+.dashboard-app-tile>small{font-size:9px;line-height:1.3;color:#929db0;max-width:100%;min-height:23px}
+.dashboard-app-icon{width:54px;height:54px;display:grid;place-items:center;border-radius:17px;color:#fff;box-shadow:0 6px 13px rgba(20,40,80,.12),inset 0 1px 0 rgba(255,255,255,.25)}
+.dashboard-app-icon.blue{background:linear-gradient(145deg,#4e91f7,#1763d5)}
+.dashboard-app-icon.violet{background:linear-gradient(145deg,#a16af4,#7140d9)}
+.dashboard-app-icon.emerald{background:linear-gradient(145deg,#25b98e,#087f69)}
+.dashboard-app-icon.plum{background:linear-gradient(145deg,#c15ac9,#81258e)}
+.dashboard-app-icon.cyan{background:linear-gradient(145deg,#42b9df,#1682b9)}
+.dashboard-app-icon.teal{background:linear-gradient(145deg,#39b7a9,#12877c)}
+.dashboard-app-icon.orange{background:linear-gradient(145deg,#ff9b54,#e45b25)}
+.dashboard-app-icon.pink{background:linear-gradient(145deg,#df65cf,#b52ba9)}
+.dashboard-app-icon.purple{background:linear-gradient(145deg,#8a65df,#5634b6)}
+.dashboard-app-icon.slate{background:linear-gradient(145deg,#64748b,#374151)}
+.dashboard-app-icon.green{background:linear-gradient(145deg,#39b99b,#137a68)}
+.dashboard-app-icon.rose{background:linear-gradient(145deg,#e65d83,#ad2853)}
+.dashboard-app-icon.navy{background:linear-gradient(145deg,#4385a9,#14506f)}
+.dashboard-app-icon.magenta{background:linear-gradient(145deg,#ee649c,#c72d70)}
+.dashboard-app-icon.gold{background:linear-gradient(145deg,#b78342,#81521e)}
+.dashboard-app-tile.upcoming{background:linear-gradient(155deg,#fff,#f8f9fc);border-style:dashed;border-color:#e2e7ef;cursor:default}
+.dashboard-app-tile.upcoming .dashboard-app-icon{filter:saturate(.75)}
+.dashboard-app-tile>i{display:inline-flex;align-items:center;gap:3px;font-size:8px;font-style:normal;font-weight:750;color:#8793a7;background:#f0f3f7;border-radius:20px;padding:4px 7px}
+@media(max-width:700px){
+ .dashboard-app-launcher{margin-top:22px}
+ .dashboard-app-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 7px}
+ .dashboard-app-tile{min-height:116px;padding:11px 3px 9px;border-radius:15px;gap:6px}
+ .dashboard-app-icon{width:48px;height:48px;border-radius:15px}
+ .dashboard-app-icon svg{width:23px;height:23px}
+ .dashboard-app-tile>b{font-size:10px}
+ .dashboard-app-tile>small{font-size:8px;min-height:21px}
+ .dashboard-app-tile>i{font-size:7px;padding:3px 6px}
+}
