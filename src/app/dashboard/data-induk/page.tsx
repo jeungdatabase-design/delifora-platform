@@ -1,13 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { BookOpen, GraduationCap, Users, ArrowRight } from "lucide-react";
+import { BookOpen, GraduationCap, Users, School, ArrowRight } from "lucide-react";
 import WorkspaceFrame from "@/components/WorkspaceFrame";
 
 const sections = [
-  { title: "Akademik", description: "Tahun ajaran, tingkat pendidikan, kelas, dan rombongan belajar.", href: "/dashboard/akademik", icon: BookOpen, tone: "violet", note: "Struktur pendidikan" },
-  { title: "Peserta Didik", description: "Biodata siswa, nomor induk, penempatan kelas, dan status siswa.", href: "/dashboard/peserta-didik", icon: GraduationCap, tone: "blue", note: "Data siswa" },
-  { title: "Guru & Tenaga Kependidikan", description: "Biodata guru, nomor pegawai, jabatan, dan status kepegawaian.", href: "/dashboard/guru", icon: Users, tone: "teal", note: "Data pendidik" },
+  { title: "Akademik", description: "Pengaturan dan periode tahun ajaran lembaga.", href: "/dashboard/akademik", icon: BookOpen, tone: "violet", note: "Tahun ajaran" },
+  { title: "Data Kelas", description: "Kelola rombongan belajar dan tempatkan siswa ke kelas.", href: "/dashboard/data-kelas", icon: School, tone: "blue", note: "Kelas & penempatan" },
+  { title: "Data Siswa", description: "Biodata, nomor induk, dan status peserta didik.", href: "/dashboard/peserta-didik", icon: GraduationCap, tone: "blue", note: "Data siswa" },
+  { title: "Data Guru", description: "Biodata dan status guru serta tenaga kependidikan.", href: "/dashboard/guru", icon: Users, tone: "teal", note: "Data pendidik" },
 ];
 
 export default function DataIndukPage() {
