@@ -893,3 +893,8 @@
  .academic-class-card small{font-size:11px;color:#8793a6}
  .academic-class-empty{padding:20px 12px;text-align:center;border:1px dashed #dce4ef;border-radius:12px;color:#8793a6;font-size:12px}
 }
+/* Mobile-first actions for classroom cards */
+@media(max-width:700px){
+ .academic-class-card .academic-class-actions{display:grid!important;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+ .academic-class-card .academic-class-actions button{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:42px;padding:9px 8px;font-size:13px;border-radius:10px}
+}
