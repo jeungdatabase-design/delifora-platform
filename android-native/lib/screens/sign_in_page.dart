@@ -1,3 +1,5 @@
+// ignore_for_file: deprecated_member_use
+
 import 'package:flutter/material.dart';
 
 import '../auth/neon_auth_service.dart';
@@ -39,7 +41,7 @@ class _SignInPageState extends State<SignInPage> {
       );
       if (mounted) widget.onSignedIn(session);
     } on AuthException catch (error) {
-      if (mounted) setState(() => _error = error.message);
+      if (mounted) {\n        setState(() => _error = error.message);\n      }
     } catch (_) {
       if (mounted) setState(() =>
         _error = 'Koneksi belum berhasil. Coba beberapa saat lagi.');
