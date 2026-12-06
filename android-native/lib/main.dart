@@ -175,8 +175,7 @@ class _HomeTab extends StatelessWidget {
                             fontWeight: FontWeight.w700,
                             fontSize: 11)),
                     SizedBox(height: 10),
-                    Text('Satu ruang untuk
-mengelola pendidikan.',
+                    Text('Satu ruang untuk\nmengelola pendidikan.',
                         style: TextStyle(
                             color: Colors.white,
                             fontSize: 22,
