@@ -1,3 +1,5 @@
+// ignore_for_file: deprecated_member_use
+
 import 'package:flutter/material.dart';
 import '../auth/neon_auth_service.dart';
 
@@ -74,7 +76,7 @@ class _SignInPageState extends State<SignInPage>{
     FilledButton(onPressed:_busy?null:_submit,style:FilledButton.styleFrom(backgroundColor:_navy,foregroundColor:Colors.white,minimumSize:const Size.fromHeight(54),shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(15))),
       child:_busy?const SizedBox(width:22,height:22,child:CircularProgressIndicator(strokeWidth:2,color:Colors.white)):Text(_register?'Daftar dan Buat Lembaga':'Masuk ke Delifora',style:const TextStyle(fontWeight:FontWeight.w700))),
     const SizedBox(height:12),
-    TextButton(onPressed:_busy?null:(){setState(()=>{_register=!_register,_error=null});},child:Text(_register?'Sudah punya akun? Masuk':'Belum punya akun? Daftar sekarang',style:const TextStyle(color:_navy,fontWeight:FontWeight.w700))),
+    TextButton(onPressed:_busy?null:(){setState((){_register=!_register;_error=null;});},child:Text(_register?'Sudah punya akun? Masuk':'Belum punya akun? Daftar sekarang',style:const TextStyle(color:_navy,fontWeight:FontWeight.w700))),
     const SizedBox(height:8),
     const Text('Gunakan akun yang sama dengan Delifora versi web.',textAlign:TextAlign.center,style:TextStyle(color:Colors.black45,fontSize:12)),
   ])))))));
