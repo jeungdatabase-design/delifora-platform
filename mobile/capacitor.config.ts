@@ -5,6 +5,7 @@ const config: CapacitorConfig = {
   appName: 'Delifora',
   webDir: 'www',
   server: {
+    url: 'https://delifora-platform.vercel.app',
     androidScheme: 'https',
     cleartext: false,
   },
