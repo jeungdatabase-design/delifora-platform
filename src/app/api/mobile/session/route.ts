@@ -10,10 +10,14 @@ if (!authBaseUrl) {
   throw new Error("NEON_AUTH_BASE_URL belum dikonfigurasi pada server.");
 }
 
+const authUrl = new URL(authBaseUrl);
 const jwks = createRemoteJWKSet(
-  new URL(`${authBaseUrl}/.well-known/jwks.json`)
+  new URL(`${authUrl.toString().replace(/\/$/, "")}/.well-known/jwks.json`)
 );
-const issuer = new URL(authBaseUrl).origin;
+
+// Better Auth signs the session JWT with its configured base URL as issuer.
+// Keep the path component: Neon Auth's base URL is not just its hostname.
+const issuer = authUrl.toString().replace(/\/$/, "");
 
 export async function GET(request: NextRequest) {
   const authorization = request.headers.get("authorization") ?? "";
