@@ -6,9 +6,17 @@ import 'package:http/http.dart' as http;
 class NeonAuthService {
   NeonAuthService({http.Client? client}) : _client = client ?? http.Client();
 
-  static const authBaseUrl =
-      'https://ep-royal-meadow-bi1uvlw1.neonauth.c-5.ap-southeast-1.aws.neon.tech/delifora/auth';
-  static const appBaseUrl = 'https://delifora-platform.vercel.app';
+  // Nilai bawaan selalu mengarah ke lingkungan staging. Untuk rilis resmi,
+  // URL dapat diganti melalui --dart-define tanpa mengubah kode aplikasi.
+  static const authBaseUrl = String.fromEnvironment(
+    'DELIFORA_AUTH_BASE_URL',
+    defaultValue:
+        'https://ep-dawn-thunder-bin4wvbz.neonauth.c-5.ap-southeast-1.aws.neon.tech/delifora/auth',
+  );
+  static const appBaseUrl = String.fromEnvironment(
+    'DELIFORA_API_BASE_URL',
+    defaultValue: 'https://delifora-native-staging.vercel.app',
+  );
   static const tokenStorageKey = 'delifora_neon_access_token';
   static const sessionStorageKey = 'delifora_neon_user_session';
 
@@ -60,26 +68,31 @@ class NeonAuthService {
     }
 
     await _storage.write(key: tokenStorageKey, value: token);
-    final platform = await loadPlatformSession(token);
-    if (platform == null || platform['authenticated'] != true) {
-      await _storage.delete(key: tokenStorageKey);
-      throw const AuthException(
-        'Token akun belum dapat diverifikasi oleh server Delifora.',
-      );
-    }
+    try {
+      final platform = await loadPlatformSession(token);
+      if (platform == null || platform['authenticated'] != true) {
+        await _clearLocalSession();
+        throw const AuthException(
+          'Token akun belum dapat diverifikasi oleh server Delifora.',
+        );
+      }
 
-    final user = data?['user'] is Map<String, dynamic>
-        ? data!['user'] as Map<String, dynamic>
-        : body?['user'];
-    final result = <String, dynamic>{
-      'user': user is Map<String, dynamic> ? user : platform['user'],
-      'platform': platform,
-    };
-    await _storage.write(
-      key: sessionStorageKey,
-      value: jsonEncode(result),
-    );
-    return result;
+      final user = data?['user'] is Map<String, dynamic>
+          ? data!['user'] as Map<String, dynamic>
+          : body?['user'];
+      final result = <String, dynamic>{
+        'user': user is Map<String, dynamic> ? user : platform['user'],
+        'platform': platform,
+      };
+      await _storage.write(
+        key: sessionStorageKey,
+        value: jsonEncode(result),
+      );
+      return result;
+    } catch (_) {
+      await _clearLocalSession();
+      rethrow;
+    }
   }
 
   Future<Map<String, dynamic>?> restoreSession() async {
@@ -133,7 +146,7 @@ class NeonAuthService {
           body: '{}',
         );
       } catch (_) {
-        // Local credentials are cleared even when offline.
+        // Kredensial lokal tetap dihapus saat perangkat offline.
       }
     }
     await _clearLocalSession();
