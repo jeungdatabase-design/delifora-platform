@@ -9,7 +9,8 @@ class NeonAuthService {
   static const authBaseUrl =
       'https://ep-royal-meadow-bi1uvlw1.neonauth.c-5.ap-southeast-1.aws.neon.tech/delifora/auth';
   static const appBaseUrl = 'https://delifora-platform.vercel.app';
-  static const cookieStorageKey = 'neon_auth_session_cookie';
+  static const tokenStorageKey = 'delifora_neon_access_token';
+  static const sessionStorageKey = 'delifora_neon_user_session';
 
   final http.Client _client;
   final FlutterSecureStorage _storage = const FlutterSecureStorage();
@@ -37,124 +38,132 @@ class NeonAuthService {
       throw AuthException(_messageFrom(response));
     }
 
-    final cookiePair = _extractSessionCookie(response.headers['set-cookie']);
-    if (cookiePair == null) {
+    final body = _decodeMap(response.body);
+    final data = body?['data'] is Map<String, dynamic>
+        ? body!['data'] as Map<String, dynamic>
+        : body;
+    final session = data?['session'] is Map<String, dynamic>
+        ? data!['session'] as Map<String, dynamic>
+        : null;
+    final token = _firstString([
+      session?['access_token'],
+      session?['accessToken'],
+      data?['access_token'],
+      data?['accessToken'],
+      body?['access_token'],
+      body?['accessToken'],
+    ]);
+    if (token == null) {
       throw const AuthException(
-        'Login diterima, tetapi sesi aman tidak ditemukan. Silakan coba lagi.',
+        'Login diterima, tetapi JWT sesi tidak ditemukan pada respons Neon Auth.',
       );
     }
 
-    await _storage.write(key: cookieStorageKey, value: cookiePair);
-    final session = await getSession();
-    if (session == null) {
-      await _storage.delete(key: cookieStorageKey);
-      throw const AuthException('Sesi tidak dapat diverifikasi. Silakan masuk lagi.');
-    }
-    final platform = await loadPlatformSession();
+    await _storage.write(key: tokenStorageKey, value: token);
+    final platform = await loadPlatformSession(token);
     if (platform == null || platform['authenticated'] != true) {
-      await _storage.delete(key: cookieStorageKey);
+      await _storage.delete(key: tokenStorageKey);
       throw const AuthException(
-        'Login berhasil, tetapi server Delifora belum menerima sesi perangkat ini.',
+        'Token akun belum dapat diverifikasi oleh server Delifora.',
       );
     }
-    return {...session, 'platform': platform};
+
+    final user = data?['user'] is Map<String, dynamic>
+        ? data!['user'] as Map<String, dynamic>
+        : body?['user'];
+    final result = <String, dynamic>{
+      'user': user is Map<String, dynamic> ? user : platform['user'],
+      'platform': platform,
+    };
+    await _storage.write(
+      key: sessionStorageKey,
+      value: jsonEncode(result),
+    );
+    return result;
   }
 
   Future<Map<String, dynamic>?> restoreSession() async {
-    final cookie = await _storage.read(key: cookieStorageKey);
-    if (cookie == null || cookie.isEmpty) return null;
+    final token = await _storage.read(key: tokenStorageKey);
+    if (token == null || token.isEmpty) return null;
     try {
-      final session = await getSession();
-      if (session == null) return null;
-      final platform = await loadPlatformSession();
-      if (platform == null || platform['authenticated'] != true) return null;
-      return {...session, 'platform': platform};
+      final platform = await loadPlatformSession(token);
+      if (platform == null || platform['authenticated'] != true) {
+        await _clearLocalSession();
+        return null;
+      }
+      final saved = _decodeMap(
+        await _storage.read(key: sessionStorageKey) ?? '',
+      );
+      return {
+        'user': saved?['user'] ?? platform['user'],
+        'platform': platform,
+      };
     } catch (_) {
-      await _storage.delete(key: cookieStorageKey);
+      await _clearLocalSession();
       return null;
     }
   }
 
-  Future<Map<String, dynamic>?> getSession() async {
-    final cookie = await _storage.read(key: cookieStorageKey);
-    if (cookie == null || cookie.isEmpty) return null;
+  Future<Map<String, dynamic>?> loadPlatformSession(String token) async {
     final response = await _client.get(
-      Uri.parse('$authBaseUrl/get-session'),
+      Uri.parse('$appBaseUrl/api/mobile/session'),
       headers: {
         'Accept': 'application/json',
-        'Cookie': cookie,
-        'Origin': appBaseUrl,
+        'Authorization': 'Bearer $token',
       },
     );
     if (response.statusCode == 401 || response.statusCode == 403) return null;
     if (response.statusCode < 200 || response.statusCode >= 300) {
-      throw const AuthException('Belum dapat memeriksa sesi akun.');
+      throw const AuthException('Data lembaga belum dapat dimuat.');
     }
-    final decoded = jsonDecode(response.body);
-    if (decoded is! Map<String, dynamic> || decoded['user'] == null) return null;
-    return decoded;
-  }
-
-  Future<Map<String, dynamic>?> loadPlatformSession() async {
-    final cookie = await _storage.read(key: cookieStorageKey);
-    if (cookie == null || cookie.isEmpty) return null;
-    final response = await _client.get(
-      Uri.parse('$appBaseUrl/api/platform/session'),
-      headers: {'Accept': 'application/json', 'Cookie': cookie},
-    );
-    if (response.statusCode == 401) return null;
-    if (response.statusCode < 200 || response.statusCode >= 300) {
-      throw const AuthException('Akun masuk, tetapi data lembaga belum dapat dimuat.');
-    }
-    final decoded = jsonDecode(response.body);
-    return decoded is Map<String, dynamic> ? decoded : null;
+    return _decodeMap(response.body);
   }
 
   Future<void> signOut() async {
-    final cookie = await _storage.read(key: cookieStorageKey);
-    if (cookie != null && cookie.isNotEmpty) {
+    final token = await _storage.read(key: tokenStorageKey);
+    if (token != null && token.isNotEmpty) {
       try {
         await _client.post(
           Uri.parse('$authBaseUrl/sign-out'),
           headers: {
             'Content-Type': 'application/json',
-            'Cookie': cookie,
+            'Authorization': 'Bearer $token',
             'Origin': appBaseUrl,
           },
           body: '{}',
         );
       } catch (_) {
-        // Always clear local credentials, even if the network is unavailable.
+        // Local credentials are cleared even when offline.
       }
     }
-    await _storage.delete(key: cookieStorageKey);
+    await _clearLocalSession();
   }
 
-  String? _extractSessionCookie(String? header) {
-    if (header == null || header.isEmpty) return null;
-    // Use the actual cookie name returned by managed Better Auth rather
-    // than assuming a cookie prefix that may differ by project.
-    final parts = header.split(RegExp(r',(?=\s*[^;,]+=)'));
-    for (final part in parts) {
-      final pair = part.split(';').first.trim();
-      final separator = pair.indexOf('=');
-      if (separator <= 0) continue;
-      final name = pair.substring(0, separator).toLowerCase();
-      if (name.endsWith('session_token')) return pair;
+  Future<void> _clearLocalSession() async {
+    await _storage.delete(key: tokenStorageKey);
+    await _storage.delete(key: sessionStorageKey);
+  }
+
+  Map<String, dynamic>? _decodeMap(String value) {
+    try {
+      final decoded = jsonDecode(value);
+      return decoded is Map<String, dynamic> ? decoded : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  String? _firstString(List<Object?> values) {
+    for (final value in values) {
+      if (value is String && value.isNotEmpty) return value;
     }
     return null;
   }
 
   String _messageFrom(http.Response response) {
-    try {
-      final body = jsonDecode(response.body);
-      if (body is Map<String, dynamic>) {
-        final message = body['message'] ?? body['error'];
-        if (message is String && message.isNotEmpty) return message;
-      }
-    } catch (_) {
-      // Fall through to a friendly error.
-    }
+    final body = _decodeMap(response.body);
+    final message = body?['message'] ?? body?['error'];
+    if (message is String && message.isNotEmpty) return message;
     if (response.statusCode == 401 || response.statusCode == 403) {
       return 'Email atau kata sandi tidak sesuai.';
     }
