@@ -1,0 +1,61 @@
+name: Build Delifora Native Android
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - feat/android-native-flutter
+    paths:
+      - "android-native/**"
+      - "src/app/api/mobile/**"
+      - ".github/workflows/android-native.yml"
+  pull_request:
+    paths:
+      - "android-native/**"
+      - "src/app/api/mobile/**"
+      - ".github/workflows/android-native.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android-native
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Generate Android platform project
+        run: flutter create . --platforms=android --project-name delifora
+
+      - name: Install packages
+        run: flutter pub get
+
+      - name: Analyze
+        run: flutter analyze
+
+      - name: Build optimized release APKs
+        run: flutter build apk --release --split-per-abi
+
+      - name: Upload release APKs
+        uses: actions/upload-artifact@v4
+        with:
+          name: delifora-native-release
+          path: android-native/build/app/outputs/flutter-apk/*.apk
+          if-no-files-found: error
+          retention-days: 14
