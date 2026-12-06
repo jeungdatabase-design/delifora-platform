@@ -38,7 +38,8 @@ class NeonAuthService {
       throw AuthException(_messageFrom(response));
     }
 
-    final cookiePair = _extractSessionCookie(response.headers['set-cookie']);
+    final cookiePair = _extractSessionCookie(response.headers['set-cookie']) ??
+        _cookieFromResponseBody(response.body);
     if (cookiePair == null) {
       throw const AuthException(
         'Login diterima, tetapi sesi aman tidak ditemukan. Silakan coba lagi.',
@@ -51,14 +52,25 @@ class NeonAuthService {
       await _storage.delete(key: cookieStorageKey);
       throw const AuthException('Sesi tidak dapat diverifikasi. Silakan masuk lagi.');
     }
-    return session;
+    final platform = await loadPlatformSession();
+    if (platform == null || platform['authenticated'] != true) {
+      await _storage.delete(key: cookieStorageKey);
+      throw const AuthException(
+        'Login berhasil, tetapi server Delifora belum menerima sesi perangkat ini.',
+      );
+    }
+    return {...session, 'platform': platform};
   }
 
   Future<Map<String, dynamic>?> restoreSession() async {
     final cookie = await _storage.read(key: cookieStorageKey);
     if (cookie == null || cookie.isEmpty) return null;
     try {
-      return await getSession();
+      final session = await getSession();
+      if (session == null) return null;
+      final platform = await loadPlatformSession();
+      if (platform == null || platform['authenticated'] != true) return null;
+      return {...session, 'platform': platform};
     } catch (_) {
       await _storage.delete(key: cookieStorageKey);
       return null;
@@ -118,6 +130,19 @@ class NeonAuthService {
       }
     }
     await _storage.delete(key: cookieStorageKey);
+  }
+
+  String? _cookieFromResponseBody(String body) {
+    try {
+      final decoded = jsonDecode(body);
+      if (decoded is Map<String, dynamic>) {
+        final token = decoded['token'];
+        if (token is String && token.isNotEmpty) return '$cookieName=$token';
+      }
+    } catch (_) {
+      // The response may not contain JSON.
+    }
+    return null;
   }
 
   String? _extractSessionCookie(String? header) {
