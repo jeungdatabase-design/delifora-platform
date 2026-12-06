@@ -180,7 +180,7 @@ class _HomeTab extends StatelessWidget {
                                 fontSize: 12)),
                         const SizedBox(height: 2),
                         Text(userEmail ?? 'Ruang kerja lembaga',
-                            style: TextStyle(color: Colors.black54)),
+                            style: const TextStyle(color: Colors.black54)),
                       ],
                     ),
                   ),
