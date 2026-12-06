@@ -94,7 +94,7 @@ class _NativeHomePageState extends State<NativeHomePage> {
   int _selectedIndex = 0;
 
   static const _pages = [
-    _HomeTab(),
+    _HomeTab(userEmail: widget.userEmail, onSignOut: widget.onSignOut),
     _ScanTab(),
     _ScheduleTab(),
     _NotificationsTab(),
@@ -139,7 +139,9 @@ class _NativeHomePageState extends State<NativeHomePage> {
 }
 
 class _HomeTab extends StatelessWidget {
-  const _HomeTab();
+  const _HomeTab({this.userEmail, this.onSignOut});
+  final String? userEmail;
+  final VoidCallback? onSignOut;
 
   @override
   Widget build(BuildContext context) {
@@ -166,7 +168,7 @@ class _HomeTab extends StatelessWidget {
                             fontWeight: FontWeight.w800)),
                   ),
                   const SizedBox(width: 12),
-                  const Expanded(
+                  Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -177,13 +179,13 @@ class _HomeTab extends StatelessWidget {
                                 letterSpacing: 1.5,
                                 fontSize: 12)),
                         SizedBox(height: 2),
-                        Text(widget.userEmail ?? 'Ruang kerja lembaga',
+                        Text(userEmail ?? 'Ruang kerja lembaga',
                             style: TextStyle(color: Colors.black54)),
                       ],
                     ),
                   ),
                   IconButton(
-                    onPressed: widget.onSignOut,
+                    onPressed: onSignOut,
                     icon: const Icon(Icons.logout_rounded,
                         color: _navy, size: 29),
                     tooltip: 'Akun',
