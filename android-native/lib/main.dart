@@ -2,6 +2,9 @@
 
 import 'package:flutter/material.dart';
 
+import 'auth/neon_auth_service.dart';
+import 'screens/sign_in_page.dart';
+
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   runApp(const DeliforaApp());
@@ -10,8 +13,38 @@ void main() {
 const _navy = Color(0xFF142D45);
 const _paper = Color(0xFFF7F8FA);
 
-class DeliforaApp extends StatelessWidget {
+class DeliforaApp extends StatefulWidget {
   const DeliforaApp({super.key});
+
+  @override
+  State<DeliforaApp> createState() => _DeliforaAppState();
+}
+
+class _DeliforaAppState extends State<DeliforaApp> {
+  final NeonAuthService _auth = NeonAuthService();
+  Map<String, dynamic>? _session;
+  bool _checkingSession = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _restoreSession();
+  }
+
+  Future<void> _restoreSession() async {
+    final session = await _auth.restoreSession();
+    if (!mounted) return;
+    setState(() {
+      _session = session;
+      _checkingSession = false;
+    });
+  }
+
+  @override
+  void dispose() {
+    _auth.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -22,12 +55,6 @@ class DeliforaApp extends StatelessWidget {
         useMaterial3: true,
         scaffoldBackgroundColor: _paper,
         colorScheme: ColorScheme.fromSeed(seedColor: _navy, primary: _navy),
-        appBarTheme: const AppBarTheme(
-          backgroundColor: _paper,
-          foregroundColor: _navy,
-          elevation: 0,
-          centerTitle: false,
-        ),
         cardTheme: CardThemeData(
           color: Colors.white,
           elevation: 0,
@@ -37,13 +64,27 @@ class DeliforaApp extends StatelessWidget {
           ),
         ),
       ),
-      home: const NativeHomePage(),
+      home: _checkingSession
+          ? const Scaffold(body: Center(child: CircularProgressIndicator()))
+          : _session == null
+              ? SignInPage(
+                  onSignedIn: (session) => setState(() => _session = session),
+                )
+              : NativeHomePage(
+                  userEmail: (_session!['user'] as Map?)?['email'] as String?,
+                  onSignOut: () async {
+                    await _auth.signOut();
+                    if (mounted) setState(() => _session = null);
+                  },
+                ),
     );
   }
 }
 
 class NativeHomePage extends StatefulWidget {
-  const NativeHomePage({super.key});
+  const NativeHomePage({super.key, this.userEmail, this.onSignOut});
+  final String? userEmail;
+  final VoidCallback? onSignOut;
 
   @override
   State<NativeHomePage> createState() => _NativeHomePageState();
@@ -136,14 +177,14 @@ class _HomeTab extends StatelessWidget {
                                 letterSpacing: 1.5,
                                 fontSize: 12)),
                         SizedBox(height: 2),
-                        Text('Ruang kerja lembaga',
+                        Text(widget.userEmail ?? 'Ruang kerja lembaga',
                             style: TextStyle(color: Colors.black54)),
                       ],
                     ),
                   ),
                   IconButton(
-                    onPressed: () {},
-                    icon: const Icon(Icons.account_circle_outlined,
+                    onPressed: widget.onSignOut,
+                    icon: const Icon(Icons.logout_rounded,
                         color: _navy, size: 29),
                     tooltip: 'Akun',
                   ),
