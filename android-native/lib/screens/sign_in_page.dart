@@ -45,8 +45,10 @@ class _SignInPageState extends State<SignInPage> {
         setState(() => _error = error.message);
       }
     } catch (_) {
-      if (mounted) setState(() =>
-        _error = 'Koneksi belum berhasil. Coba beberapa saat lagi.');
+      if (mounted) {
+        setState(() => _error =
+            'Koneksi belum berhasil. Coba beberapa saat lagi.');
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
