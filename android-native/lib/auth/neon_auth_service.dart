@@ -6,22 +6,29 @@ import 'package:http/http.dart' as http;
 class NeonAuthService {
   NeonAuthService({http.Client? client}) : _client = client ?? http.Client();
 
-  // Nilai bawaan selalu mengarah ke lingkungan staging. Untuk rilis resmi,
-  // URL dapat diganti melalui --dart-define tanpa mengubah kode aplikasi.
+  // Rilis native memakai endpoint Neon Auth dan API Delifora produksi.
   static const authBaseUrl = String.fromEnvironment(
     'DELIFORA_AUTH_BASE_URL',
     defaultValue:
-        'https://ep-dawn-thunder-bin4wvbz.neonauth.c-5.ap-southeast-1.aws.neon.tech/delifora/auth',
+        'https://ep-sparkling-snow-bi9exh4i.neonauth.c-5.ap-southeast-1.aws.neon.tech/delifora/auth',
   );
   static const appBaseUrl = String.fromEnvironment(
     'DELIFORA_API_BASE_URL',
-    defaultValue: 'https://delifora-native-staging-gofa1.vercel.app',
+    defaultValue: 'https://delifora-platform.vercel.app',
   );
-  static const tokenStorageKey = 'delifora_neon_access_token';
-  static const sessionStorageKey = 'delifora_neon_user_session';
+
+  static const _cookieStorageKey = 'delifora_neon_session_cookie';
+  static const _tokenStorageKey = 'delifora_neon_access_token';
+  static const _sessionStorageKey = 'delifora_neon_user_session';
 
   final http.Client _client;
   final FlutterSecureStorage _storage = const FlutterSecureStorage();
+
+  Map<String, String> get _authHeaders => {
+        'Accept': 'application/json',
+        'Origin': appBaseUrl,
+        'Referer': '$appBaseUrl/',
+      };
 
   Future<Map<String, dynamic>> signIn({
     required String email,
@@ -30,10 +37,8 @@ class NeonAuthService {
     final response = await _client.post(
       Uri.parse('$authBaseUrl/sign-in/email'),
       headers: {
+        ..._authHeaders,
         'Content-Type': 'application/json',
-        'Accept': 'application/json',
-        'Origin': appBaseUrl,
-        'Referer': '$appBaseUrl/',
       },
       body: jsonEncode({
         'email': email.trim(),
@@ -46,46 +51,40 @@ class NeonAuthService {
       throw AuthException(_messageFrom(response));
     }
 
-    final body = _decodeMap(response.body);
-    final data = body?['data'] is Map<String, dynamic>
-        ? body!['data'] as Map<String, dynamic>
-        : body;
-    final session = data?['session'] is Map<String, dynamic>
-        ? data!['session'] as Map<String, dynamic>
-        : null;
-    final token = _firstString([
-      session?['access_token'],
-      session?['accessToken'],
-      data?['access_token'],
-      data?['accessToken'],
-      body?['access_token'],
-      body?['accessToken'],
-    ]);
-    if (token == null) {
+    // Managed Neon Auth returns a Better Auth session cookie. It does not
+    // guarantee an access_token in the JSON sign-in response.
+    final cookie = _cookieFrom(response);
+    if (cookie == null || cookie.isEmpty) {
       throw const AuthException(
-        'Login diterima, tetapi JWT sesi tidak ditemukan pada respons Neon Auth.',
+        'Login berhasil diproses, tetapi cookie sesi Neon Auth tidak diterima.',
       );
     }
+    await _storage.write(key: _cookieStorageKey, value: cookie);
 
-    await _storage.write(key: tokenStorageKey, value: token);
     try {
+      final token = await _getSessionJwt(cookie);
+      await _storage.write(key: _tokenStorageKey, value: token);
+
       final platform = await loadPlatformSession(token);
       if (platform == null || platform['authenticated'] != true) {
-        await _clearLocalSession();
         throw const AuthException(
-          'Token akun belum dapat diverifikasi oleh server Delifora.',
+          'Sesi akun belum dapat diverifikasi oleh server Delifora.',
         );
       }
 
+      final body = _decodeMap(response.body);
+      final data = body?['data'] is Map<String, dynamic>
+          ? body!['data'] as Map<String, dynamic>
+          : body;
       final user = data?['user'] is Map<String, dynamic>
           ? data!['user'] as Map<String, dynamic>
-          : body?['user'];
+          : platform['user'];
       final result = <String, dynamic>{
-        'user': user is Map<String, dynamic> ? user : platform['user'],
+        'user': user,
         'platform': platform,
       };
       await _storage.write(
-        key: sessionStorageKey,
+        key: _sessionStorageKey,
         value: jsonEncode(result),
       );
       return result;
@@ -96,25 +95,60 @@ class NeonAuthService {
   }
 
   Future<Map<String, dynamic>?> restoreSession() async {
-    final token = await _storage.read(key: tokenStorageKey);
-    if (token == null || token.isEmpty) return null;
+    final cookie = await _storage.read(key: _cookieStorageKey);
+    if (cookie == null || cookie.isEmpty) return null;
+
     try {
+      // Neon session JWTs are short-lived. Refresh it from the persistent
+      // session cookie each time the app starts.
+      final token = await _getSessionJwt(cookie);
+      await _storage.write(key: _tokenStorageKey, value: token);
       final platform = await loadPlatformSession(token);
       if (platform == null || platform['authenticated'] != true) {
         await _clearLocalSession();
         return null;
       }
+
       final saved = _decodeMap(
-        await _storage.read(key: sessionStorageKey) ?? '',
+        await _storage.read(key: _sessionStorageKey) ?? '',
       );
-      return {
+      final result = {
         'user': saved?['user'] ?? platform['user'],
         'platform': platform,
       };
+      await _storage.write(
+        key: _sessionStorageKey,
+        value: jsonEncode(result),
+      );
+      return result;
     } catch (_) {
       await _clearLocalSession();
       return null;
     }
+  }
+
+  Future<String> _getSessionJwt(String cookie) async {
+    final response = await _client.get(
+      Uri.parse('$authBaseUrl/get-session'),
+      headers: {
+        ..._authHeaders,
+        'Cookie': cookie,
+      },
+    );
+    if (response.statusCode == 401 || response.statusCode == 403) {
+      throw const AuthException('Sesi login sudah berakhir. Silakan masuk lagi.');
+    }
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      throw const AuthException('Token sesi belum dapat diperoleh dari Neon Auth.');
+    }
+
+    final token = _header(response, 'set-auth-jwt');
+    if (token == null || token.isEmpty) {
+      throw const AuthException(
+        'Neon Auth belum mengirim JWT sesi. Pastikan plugin JWT aktif pada layanan autentikasi.',
+      );
+    }
+    return token;
   }
 
   Future<Map<String, dynamic>?> loadPlatformSession(String token) async {
@@ -133,28 +167,54 @@ class NeonAuthService {
   }
 
   Future<void> signOut() async {
-    final token = await _storage.read(key: tokenStorageKey);
-    if (token != null && token.isNotEmpty) {
+    final cookie = await _storage.read(key: _cookieStorageKey);
+    if (cookie != null && cookie.isNotEmpty) {
       try {
         await _client.post(
           Uri.parse('$authBaseUrl/sign-out'),
           headers: {
+            ..._authHeaders,
             'Content-Type': 'application/json',
-            'Authorization': 'Bearer $token',
-            'Origin': appBaseUrl,
+            'Cookie': cookie,
           },
           body: '{}',
         );
       } catch (_) {
-        // Kredensial lokal tetap dihapus saat perangkat offline.
+        // Sesi lokal tetap dihapus saat perangkat offline.
       }
     }
     await _clearLocalSession();
   }
 
+  String? _cookieFrom(http.Response response) {
+    final raw = _header(response, 'set-cookie');
+    if (raw == null || raw.isEmpty) return null;
+
+    // A response may contain more than one Set-Cookie value. Keep only each
+    // cookie's name/value pair; attributes such as Path and HttpOnly are not
+    // sent back in the Cookie request header.
+    final segments = raw.split(RegExp(r',\s*(?=[^;,\s]+=)'));
+    final pairs = <String>[];
+    for (final segment in segments) {
+      final pair = segment.split(';').first.trim();
+      if (pair.contains('=')) pairs.add(pair);
+    }
+    return pairs.isEmpty ? null : pairs.join('; ');
+  }
+
+  String? _header(http.Response response, String name) {
+    for (final entry in response.headers.entries) {
+      if (entry.key.toLowerCase() == name.toLowerCase()) {
+        return entry.value.trim();
+      }
+    }
+    return null;
+  }
+
   Future<void> _clearLocalSession() async {
-    await _storage.delete(key: tokenStorageKey);
-    await _storage.delete(key: sessionStorageKey);
+    await _storage.delete(key: _cookieStorageKey);
+    await _storage.delete(key: _tokenStorageKey);
+    await _storage.delete(key: _sessionStorageKey);
   }
 
   Map<String, dynamic>? _decodeMap(String value) {
@@ -164,13 +224,6 @@ class NeonAuthService {
     } catch (_) {
       return null;
     }
-  }
-
-  String? _firstString(List<Object?> values) {
-    for (final value in values) {
-      if (value is String && value.isNotEmpty) return value;
-    }
-    return null;
   }
 
   String _messageFrom(http.Response response) {
