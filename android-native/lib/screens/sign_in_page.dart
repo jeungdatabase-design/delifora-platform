@@ -41,7 +41,9 @@ class _SignInPageState extends State<SignInPage> {
       );
       if (mounted) widget.onSignedIn(session);
     } on AuthException catch (error) {
-      if (mounted) {\n        setState(() => _error = error.message);\n      }
+      if (mounted) {
+        setState(() => _error = error.message);
+      }
     } catch (_) {
       if (mounted) setState(() =>
         _error = 'Koneksi belum berhasil. Coba beberapa saat lagi.');
