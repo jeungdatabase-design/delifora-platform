@@ -6,7 +6,6 @@ void main() {
 }
 
 const _navy = Color(0xFF142D45);
-const _gold = Color(0xFFC5A56A);
 const _paper = Color(0xFFF7F8FA);
 
 class DeliforaApp extends StatelessWidget {
