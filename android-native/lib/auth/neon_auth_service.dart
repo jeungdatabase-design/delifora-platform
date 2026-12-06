@@ -4,17 +4,17 @@ import 'package:http/http.dart' as http;
 
 class NeonAuthService {
   NeonAuthService({http.Client? client}) : _client = client ?? http.Client();
-  static const authBaseUrl = String.fromEnvironment('DELIFORA_AUTH_BASE_URL',
-    defaultValue: 'https://ep-sparkling-snow-bi9exh4i.neonauth.c-5.ap-southeast-1.aws.neon.tech/delifora/auth');
+  // Route authentication through Delifora's own Next.js auth handler. This keeps
+  // the Android client on the same Neon Auth configuration as the web app.
   static const appBaseUrl = String.fromEnvironment('DELIFORA_API_BASE_URL',
     defaultValue: 'https://delifora-native-staging-git-feat-android-native-flutter-gofa1.vercel.app');
-  static const _authOrigin = 'https://delifora-platform.vercel.app';
+  String get authBaseUrl => '$appBaseUrl/api/auth';
+  Map<String,String> get _authHeaders => {'Accept':'application/json','Origin':appBaseUrl,'Referer':'$appBaseUrl/'};
   static const _cookieStorageKey = 'delifora_neon_session_cookie';
   static const _tokenStorageKey = 'delifora_neon_access_token';
   static const _sessionStorageKey = 'delifora_neon_user_session';
   final http.Client _client;
   final FlutterSecureStorage _storage = const FlutterSecureStorage();
-  Map<String,String> get _authHeaders => {'Accept':'application/json','Origin':_authOrigin,'Referer':'$_authOrigin/'};
 
   Future<Map<String,dynamic>> signIn({required String email,required String password}) async {
     final response=await _client.post(Uri.parse('$authBaseUrl/sign-in/email'),
