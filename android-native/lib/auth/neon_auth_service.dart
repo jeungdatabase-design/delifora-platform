@@ -15,7 +15,7 @@ class NeonAuthService {
   );
   static const appBaseUrl = String.fromEnvironment(
     'DELIFORA_API_BASE_URL',
-    defaultValue: 'https://delifora-native-staging.vercel.app',
+    defaultValue: 'https://delifora-native-staging-gofa1.vercel.app',
   );
   static const tokenStorageKey = 'delifora_neon_access_token';
   static const sessionStorageKey = 'delifora_neon_user_session';
