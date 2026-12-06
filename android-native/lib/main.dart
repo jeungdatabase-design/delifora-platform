@@ -93,11 +93,11 @@ class NativeHomePage extends StatefulWidget {
 class _NativeHomePageState extends State<NativeHomePage> {
   int _selectedIndex = 0;
 
-  static const _pages = [
+  List<Widget> get _pages => [
     _HomeTab(userEmail: widget.userEmail, onSignOut: widget.onSignOut),
-    _ScanTab(),
-    _ScheduleTab(),
-    _NotificationsTab(),
+    const _ScanTab(),
+    const _ScheduleTab(),
+    const _NotificationsTab(),
   ];
 
   @override
