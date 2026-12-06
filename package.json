@@ -16,7 +16,8 @@
     "@neondatabase/serverless": "latest",
     "server-only": "latest",
     "@neon/auth": "latest",
-    "qrcode": "^1.5.4"
+    "qrcode": "^1.5.4",
+    "jose": "^6.1.3"
   },
   "devDependencies": {
     "@types/node": "^22.15.30",
