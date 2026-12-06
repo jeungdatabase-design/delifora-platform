@@ -72,6 +72,7 @@ class _DeliforaAppState extends State<DeliforaApp> {
                 )
               : NativeHomePage(
                   userEmail: (_session!['user'] as Map?)?['email'] as String?,
+                  memberships: ((_session!['platform'] as Map?)?['memberships'] as List?)?.cast<Map<String, dynamic>>() ?? const [],
                   onSignOut: () async {
                     await _auth.signOut();
                     if (mounted) setState(() => _session = null);
@@ -82,8 +83,9 @@ class _DeliforaAppState extends State<DeliforaApp> {
 }
 
 class NativeHomePage extends StatefulWidget {
-  const NativeHomePage({super.key, this.userEmail, this.onSignOut});
+  const NativeHomePage({super.key, this.userEmail, this.memberships = const [], this.onSignOut});
   final String? userEmail;
+  final List<Map<String, dynamic>> memberships;
   final VoidCallback? onSignOut;
 
   @override
@@ -92,9 +94,16 @@ class NativeHomePage extends StatefulWidget {
 
 class _NativeHomePageState extends State<NativeHomePage> {
   int _selectedIndex = 0;
+  int _selectedMembershipIndex = 0;
 
   List<Widget> get _pages => [
-    _HomeTab(userEmail: widget.userEmail, onSignOut: widget.onSignOut),
+    _HomeTab(
+      userEmail: widget.userEmail,
+      memberships: widget.memberships,
+      selectedMembershipIndex: _selectedMembershipIndex,
+      onMembershipSelected: (index) => setState(() => _selectedMembershipIndex = index),
+      onSignOut: widget.onSignOut,
+    ),
     const _ScanTab(),
     const _ScheduleTab(),
     const _NotificationsTab(),
@@ -139,8 +148,11 @@ class _NativeHomePageState extends State<NativeHomePage> {
 }
 
 class _HomeTab extends StatelessWidget {
-  const _HomeTab({this.userEmail, this.onSignOut});
+  const _HomeTab({this.userEmail, this.memberships = const [], this.selectedMembershipIndex = 0, this.onMembershipSelected, this.onSignOut});
   final String? userEmail;
+  final List<Map<String, dynamic>> memberships;
+  final int selectedMembershipIndex;
+  final ValueChanged<int>? onMembershipSelected;
   final VoidCallback? onSignOut;
 
   @override
@@ -199,6 +211,54 @@ class _HomeTab extends StatelessWidget {
               const Text('Ruang kerja pendidikan Anda',
                   style: TextStyle(
                       color: _navy, fontSize: 23, fontWeight: FontWeight.w800)),
+              if (memberships.isNotEmpty) ...[
+                const SizedBox(height: 18),
+                const _SectionTitle(title: 'Lembaga aktif'),
+                const SizedBox(height: 8),
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(14),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          (memberships[selectedMembershipIndex.clamp(0, memberships.length - 1)]['organization_name'] ?? 'Lembaga').toString(),
+                          style: const TextStyle(color: _navy, fontWeight: FontWeight.w800, fontSize: 16),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          'Peran: ${((memberships[selectedMembershipIndex.clamp(0, memberships.length - 1)]['roles'] as List?) ?? []).map((role) => role is Map ? role['name'] : null).whereType<String>().join(', ').isEmpty ? 'Anggota' : ((memberships[selectedMembershipIndex.clamp(0, memberships.length - 1)]['roles'] as List?) ?? []).map((role) => role is Map ? role['name'] : null).whereType<String>().join(', ')}',
+                          style: const TextStyle(color: Colors.black54, fontSize: 12),
+                        ),
+                        if (memberships.length > 1) ...[
+                          const SizedBox(height: 12),
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: List.generate(memberships.length, (index) {
+                              final membership = memberships[index];
+                              return ChoiceChip(
+                                label: Text((membership['organization_name'] ?? 'Lembaga ${index + 1}').toString()),
+                                selected: selectedMembershipIndex == index,
+                                onSelected: (_) => onMembershipSelected?.call(index),
+                              );
+                            }),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+              ] else ...[
+                const SizedBox(height: 14),
+                const Card(
+                  child: ListTile(
+                    leading: Icon(Icons.info_outline, color: _navy),
+                    title: Text('Belum ada lembaga terhubung'),
+                    subtitle: Text('Akun berhasil masuk, tetapi belum memiliki keanggotaan lembaga aktif.'),
+                  ),
+                ),
+              ],
               const SizedBox(height: 18),
               Container(
                 padding: const EdgeInsets.all(20),
@@ -253,7 +313,7 @@ class _HomeTab extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               const Text(
-                'Versi pengembangan • Data belum terhubung',
+                'Akun terverifikasi • Data lembaga dari server Delifora',
                 textAlign: TextAlign.center,
                 style: TextStyle(color: Colors.black45, fontSize: 11),
               ),
