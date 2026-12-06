@@ -1,40 +1,38 @@
 # Delifora Android
 
-Android companion app for the existing Delifora web platform.
+Fondasi aplikasi Android Delifora. Aplikasi membuka website resmi Delifora melalui layar pembuka native Capacitor.
 
-## Important architecture decisions
+## Arsitektur aman
 
-- The existing Next.js/Vercel application remains the source of truth for screens, business rules, API routes, and Neon access.
-- This Android client is a separate Capacitor container; it does not connect directly to Neon and contains no database credentials.
-- Authentication continues through the existing Neon Auth web client and server session endpoints. Do not store database credentials or privileged tokens in the app.
-- The Android build must use the trusted production origin and HTTPS. OAuth callback behavior, session persistence, file uploads, camera permissions, and back navigation must be tested on a physical Android device before release.
-- Do not add a custom Flutter authentication implementation: Neon currently documents its managed client SDK for web/JavaScript, not an official Flutter SDK. Keep the same supported web auth flow until a separately verified native OAuth/OIDC integration is designed.
+- Website Next.js/Vercel tetap menjadi sumber utama tampilan, aturan bisnis, API, dan akses Neon.
+- Android menggunakan Capacitor sebagai wadah aplikasi; tidak ada koneksi langsung ke Neon dari perangkat.
+- Tidak menyimpan `DATABASE_URL`, kunci rahasia, atau kredensial admin di aplikasi.
+- `www/index.html` mengarahkan pengguna ke `https://delifora-platform.vercel.app/`.
+- Autentikasi tetap menggunakan alur Neon Auth di website. Jangan membuat sistem login kedua sebelum alur OAuth, cookie, dan pemulihan sesi diuji di perangkat.
+- Navigasi dan fitur yang tampil mengikuti website. Fitur kamera/QR memerlukan izin Android dan pengujian perangkat.
 
-## Setup
+## Menyiapkan proyek Android
 
-From this directory:
+Jalankan dari folder `mobile/`:
 
 ```bash
 npm install
 npx cap add android
-```
-
-Then open the generated Android project:
-
-```bash
+npm run cap:sync
 npm run cap:open
 ```
 
-Use Android Studio to build and sign the APK/AAB.
+Android Studio akan membuka proyek untuk dijalankan pada emulator/perangkat atau dibuat APK/AAB. Perintah `npx cap add android` hanya dilakukan sekali.
 
-## Release gate
+## Pengujian wajib sebelum rilis
 
-Before publishing, complete and verify:
-1. Production-origin loading over HTTPS (no development server URL in release config).
-2. Neon Auth email/password sign-in, sign-out, session restoration, and Google OAuth return flow.
-3. API session resolution and organization switching.
-4. Camera permission and QR scanning.
-5. Android back navigation, keyboard behavior, safe areas, and offline/error states.
-6. Release signing and Play Store data-safety disclosures.
+1. Pastikan aplikasi membuka domain produksi HTTPS.
+2. Uji login email/kata sandi, keluar, pemulihan sesi, dan Google OAuth jika diaktifkan pada akun.
+3. Uji pemilihan lembaga dan akses API.
+4. Uji pemindai QR, izin kamera, dan unggah berkas.
+5. Uji tombol kembali Android, keyboard, safe area, jaringan terputus, serta pembukaan tautan eksternal.
+6. Konfigurasikan ikon, splash screen, penandatanganan rilis, dan deklarasi privasi Play Store.
 
-This folder is the initial Android shell scaffold. It is not yet a compiled or release-ready APK.
+## Status
+
+Ini adalah shell Android awal yang sudah memiliki halaman pembuka dan alamat website produksi. Belum ada APK/AAB yang dikompilasi atau ditandatangani. Jangan publikasikan sebelum seluruh pengujian di atas lulus.
