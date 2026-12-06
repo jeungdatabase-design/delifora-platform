@@ -172,13 +172,13 @@ class _HomeTab extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('DELIFORA',
+                        const Text('DELIFORA',
                             style: TextStyle(
                                 color: _navy,
                                 fontWeight: FontWeight.w800,
                                 letterSpacing: 1.5,
                                 fontSize: 12)),
-                        SizedBox(height: 2),
+                        const SizedBox(height: 2),
                         Text(userEmail ?? 'Ruang kerja lembaga',
                             style: TextStyle(color: Colors.black54)),
                       ],
