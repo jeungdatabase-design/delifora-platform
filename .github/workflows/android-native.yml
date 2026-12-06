@@ -7,10 +7,12 @@ on:
       - feat/android-native-flutter
     paths:
       - "android-native/**"
+      - "src/app/api/mobile/**"
       - ".github/workflows/android-native.yml"
   pull_request:
     paths:
       - "android-native/**"
+      - "src/app/api/mobile/**"
       - ".github/workflows/android-native.yml"
 
 permissions:
@@ -47,13 +49,13 @@ jobs:
       - name: Analyze
         run: flutter analyze
 
-      - name: Build debug APK
-        run: flutter build apk --debug
+      - name: Build optimized release APKs
+        run: flutter build apk --release --split-per-abi
 
-      - name: Upload APK
+      - name: Upload release APKs
         uses: actions/upload-artifact@v4
         with:
-          name: delifora-native-debug
-          path: android-native/build/app/outputs/flutter-apk/app-debug.apk
+          name: delifora-native-release
+          path: android-native/build/app/outputs/flutter-apk/*.apk
           if-no-files-found: error
           retention-days: 14
