@@ -10,7 +10,6 @@ class NeonAuthService {
       'https://ep-royal-meadow-bi1uvlw1.neonauth.c-5.ap-southeast-1.aws.neon.tech/delifora/auth';
   static const appBaseUrl = 'https://delifora-platform.vercel.app';
   static const cookieStorageKey = 'neon_auth_session_cookie';
-  static const cookieName = '__Secure-neon-auth.session_token';
 
   final http.Client _client;
   final FlutterSecureStorage _storage = const FlutterSecureStorage();
@@ -38,8 +37,7 @@ class NeonAuthService {
       throw AuthException(_messageFrom(response));
     }
 
-    final cookiePair = _extractSessionCookie(response.headers['set-cookie']) ??
-        _cookieFromResponseBody(response.body);
+    final cookiePair = _extractSessionCookie(response.headers['set-cookie']);
     if (cookiePair == null) {
       throw const AuthException(
         'Login diterima, tetapi sesi aman tidak ditemukan. Silakan coba lagi.',
@@ -132,25 +130,17 @@ class NeonAuthService {
     await _storage.delete(key: cookieStorageKey);
   }
 
-  String? _cookieFromResponseBody(String body) {
-    try {
-      final decoded = jsonDecode(body);
-      if (decoded is Map<String, dynamic>) {
-        final token = decoded['token'];
-        if (token is String && token.isNotEmpty) return '$cookieName=$token';
-      }
-    } catch (_) {
-      // The response may not contain JSON.
-    }
-    return null;
-  }
-
   String? _extractSessionCookie(String? header) {
-    if (header == null) return null;
+    if (header == null || header.isEmpty) return null;
+    // Use the actual cookie name returned by managed Better Auth rather
+    // than assuming a cookie prefix that may differ by project.
     final parts = header.split(RegExp(r',(?=\s*[^;,]+=)'));
     for (final part in parts) {
       final pair = part.split(';').first.trim();
-      if (pair.startsWith('$cookieName=')) return pair;
+      final separator = pair.indexOf('=');
+      if (separator <= 0) continue;
+      final name = pair.substring(0, separator).toLowerCase();
+      if (name.endsWith('session_token')) return pair;
     }
     return null;
   }
