@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#102a43">
+  <meta name="description" content="Delifora — ruang kerja digital lembaga pendidikan">
+  <title>Delifora</title>
+  <style>
+    :root { color-scheme: light; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    * { box-sizing: border-box; }
+    html, body { width: 100%; min-height: 100%; margin: 0; }
+    body { min-height: 100svh; display: grid; place-items: center; padding: 24px; background: #f5f7fa; color: #102a43; }
+    main { width: min(100%, 360px); text-align: center; }
+    .mark { width: 68px; height: 68px; margin: 0 auto 22px; display: grid; place-items: center; border-radius: 22px; color: white; background: #102a43; font-size: 30px; font-weight: 750; box-shadow: 0 12px 30px #102a4326; }
+    h1 { margin: 0; font-size: 27px; letter-spacing: -.7px; }
+    p { margin: 10px 0 0; color: #66788a; font-size: 14px; line-height: 1.6; }
+    .track { width: 38px; height: 3px; margin: 28px auto 0; overflow: hidden; border-radius: 9px; background: #dce4ec; }
+    .track:after { content: ""; display: block; width: 45%; height: 100%; border-radius: inherit; background: #c29a55; animation: load 1s ease-in-out infinite alternate; }
+    @keyframes load { to { transform: translateX(125%); } }
+    .fallback { display: none; margin-top: 24px; }
+    .fallback a { color: #946d2e; font-weight: 650; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="mark" aria-hidden="true">d</div>
+    <h1>Delifora</h1>
+    <p>Menyiapkan ruang kerja lembaga Anda…</p>
+    <div class="track" aria-hidden="true"></div>
+    <p class="fallback" id="fallback">Belum berpindah otomatis. <a href="https://delifora-platform.vercel.app/">Buka Delifora</a></p>
+  </main>
+  <script>
+    (function () {
+      var target = "https://delifora-platform.vercel.app/";
+      var timer = window.setTimeout(function () {
+        document.getElementById("fallback").style.display = "block";
+      }, 4500);
+      try {
+        window.location.replace(target);
+      } catch (_) {
+        window.clearTimeout(timer);
+        document.getElementById("fallback").style.display = "block";
+      }
+    })();
+  </script>
+</body>
+</html>
